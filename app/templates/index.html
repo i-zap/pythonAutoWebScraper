@@ -1,0 +1,310 @@
+{% extends "base.html" %}
+
+{% block title %}BBC News Feed{% endblock %}
+
+{% block content %}
+<!-- Navigation -->
+<nav class="nav">
+    <div class="nav-container">
+        <div class="nav-brand">
+            <span>🎙️</span>
+            <span>ScrapeSpeak</span>
+        </div>
+        
+        <div class="nav-links">
+            <a href="/mediastack" class="source-switch" style="text-decoration:none">
+                <span class="source-opt">BBC</span>
+                <span class="source-opt active">Switch to Mediastack</span>
+            </a>
+
+            {% for section in sections %}
+            <a href="#" class="nav-link {% if loop.first %}active{% endif %}" data-section="{{ section }}">
+                <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="M2 12h20M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1-4-10z"/></svg>
+                <span>{{ section }}</span>
+            </a>
+            {% endfor %}
+        </div>
+    </div>
+</nav>
+
+<!-- Hero Section -->
+<section class="hero">
+    <div class="hero-content">
+        <div class="hero-icon">
+            <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><line x1="12" x2="12" y1="19" y2="22"/></svg>
+        </div>
+        <h1 id="hero-title">🌍 News</h1>
+        <p id="hero-subtitle">Latest stories and updates</p>
+    </div>
+</section>
+
+<!-- Main Content -->
+<main class="main">
+    <div class="card">
+        <div class="card-header">
+            <div class="card-title">
+                <div class="card-icon">
+                    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 22h16a2 2 0 0 0 2-2V4a2 2 0 0 0-2-2H8a2 2 0 0 0-2 2v16a2 2 0 0 1-2 2zm0 0a2 2 0 0 1-2-2v-9c0-1.1.9-2 2-2h2"/><path d="M18 14h-8M15 18h-5M10 6h8v4h-8z"/></svg>
+                </div>
+                <h3 id="section-title">News</h3>
+            </div>
+            <button class="btn btn-outline" onclick="playHeadlines()">
+                <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="5 3 19 12 5 21 5 3"/></svg>
+                Play Headlines
+            </button>
+        </div>
+        <div class="card-body" id="grid-container">
+            <!-- Content Injected via JS -->
+        </div>
+        
+        <div class="compile-section">
+            <label>Enter numbers to compile summary (e.g., 1, 3, 5):</label>
+            <div class="input-group">
+                <input type="text" id="compile-input" placeholder="1, 2, 3">
+                <button class="btn btn-primary" onclick="compileNews()">
+                    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="22" x2="11" y1="2" y2="13"/><polygon points="22 2 15 22 11 13 2 9 22 2"/></svg>
+                    Listen
+                </button>
+            </div>
+        </div>
+    </div>
+</main>
+
+<!-- Article Modal -->
+<div class="modal-overlay" id="article-modal">
+    <div class="modal-content">
+        <div class="modal-header">
+            <img src="" id="modal-img" class="modal-img" onerror="this.style.display='none'">
+            <div class="modal-close" onclick="closeModal()">
+                <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="20" height="20"><line x1="18" x2="6" y1="6" y2="18"/><line x1="6" x2="18" y1="6" y2="18"/></svg>
+            </div>
+        </div>
+        <div class="modal-body">
+            <h2 id="modal-title" class="modal-title"></h2>
+            <div id="modal-text" class="modal-text"></div>
+        </div>
+    </div>
+</div>
+
+<!-- Audio Player -->
+<div class="audio-player" id="audio-player">
+    <div class="audio-container">
+        <div class="audio-icon">
+            <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M15.54 8.46a5 5 0 0 1 0 7.07M19.07 4.93a10 10 0 0 1 0 14.14"/></svg>
+        </div>
+        <span class="audio-status" id="audio-status">Playing...</span>
+        <audio id="main-audio" controls>
+            <source id="audio-source" src="" type="audio/mpeg">
+        </audio>
+        <button class="btn-close" onclick="closePlayer()">
+            <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" x2="6" y1="6" y2="18"/><line x1="6" x2="18" y1="6" y2="18"/></svg>
+        </button>
+    </div>
+</div>
+
+<script>
+    // Inject backend data
+    const newsData = {
+        {% for section, articles_list in articles.items() %}
+        "{{ section }}": {
+            title: "{{ section }} News",
+            subtitle: "Latest stories from {{ section }}",
+            headlines: [
+                {% for art in articles_list %}
+                {
+                    text: "{{ art.headline | replace('"', '\"') | replace('\n', ' ') }}",
+                    summary: `{{ (art.full_text or art.summary or 'No content available.') | replace('"', '\"') | replace('\n', '\\n') }}`,
+                    image: "{{ art.image_url or '' }}",
+                    index: {{ art.daily_index if art.daily_index is not none else 0 }}
+                },
+                {% endfor %}
+            ]
+        },
+        {% endfor %}
+    };
+
+    // Headlines rendering and navigation
+    let currentSection = "{{ sections|first }}"; 
+
+    function renderHeadlines(section) {
+        if (!newsData[section]) return; 
+        
+        const data = newsData[section];
+        const container = document.getElementById('grid-container');
+        
+        let html = '<div class="news-grid">';
+
+        if (data.headlines.length === 0) {
+            html += '<div style="grid-column: span 12; text-align: center; color: var(--muted); padding: 2rem;">No articles found for this section.</div>';
+        } else {
+            // 1. Featured Article (Index 0)
+            const featured = data.headlines[0];
+            const featImg = featured.image || 'https://via.placeholder.com/800x400?text=News';
+            
+            html += `
+                <div class="featured-article" onclick="openArticle('${section}', 0)">
+                    <img src="${featImg}" alt="Featured">
+                    <div class="featured-overlay">
+                        <span class="featured-badge">Top Story</span>
+                        <h2 class="featured-title">${featured.text}</h2>
+                        <p class="featured-summary">${featured.summary.substring(0, 150)}...</p>
+                    </div>
+                </div>
+            `;
+
+            // 2. Sub Grid (Indices 1-3)
+            if (data.headlines.length > 1) {
+                html += '<div class="sub-grid">';
+                for (let i = 1; i < Math.min(4, data.headlines.length); i++) {
+                    const item = data.headlines[i];
+                    const img = item.image || 'https://via.placeholder.com/400x200?text=News';
+                    html += `
+                        <div class="news-card" onclick="openArticle('${section}', ${i})">
+                            <img src="${img}" class="news-card-img" onerror="this.src='https://via.placeholder.com/400x200?text=No+Image'">
+                            <div class="news-card-content">
+                                <h4 class="news-card-title">${item.text}</h4>
+                                <div class="news-card-meta">
+                                    <span class="badge" style="font-size: 0.6rem; padding: 2px 6px;">${item.index}</span>
+                                    <span>Read More</span>
+                                </div>
+                            </div>
+                        </div>
+                    `;
+                }
+                html += '</div>';
+            }
+        }
+        html += '</div>';
+
+        // 3. List for the rest (Indices 4+)
+        if (data.headlines.length > 4) {
+            html += '<div class="headlines-list">';
+            for (let i = 4; i < data.headlines.length; i++) {
+                const item = data.headlines[i];
+                html += `
+                    <div class="headline-item" onclick="openArticle('${section}', ${i})">
+                        <span class="badge">${item.index}</span>
+                        <span>${item.text}</span>
+                    </div>
+                `;
+            }
+            html += '</div>';
+        }
+
+        container.innerHTML = html;
+
+        document.getElementById('hero-title').textContent = data.title;
+        document.getElementById('hero-subtitle').textContent = data.subtitle;
+        document.getElementById('section-title').textContent = section;
+    }
+
+    // Modal Logic
+    function openArticle(section, index) {
+        const article = newsData[section].headlines[index];
+        const modal = document.getElementById('article-modal');
+        const img = document.getElementById('modal-img');
+        
+        document.getElementById('modal-title').textContent = article.text;
+        document.getElementById('modal-text').innerText = article.summary; // Use innerText to respect newlines
+        
+        if (article.image) {
+            img.src = article.image;
+            img.style.display = 'block';
+        } else {
+            img.style.display = 'none';
+        }
+        
+        modal.classList.add('active');
+    }
+
+    function closeModal() {
+        document.getElementById('article-modal').classList.remove('active');
+    }
+    
+    // Close modal on outside click
+    document.getElementById('article-modal').addEventListener('click', (e) => {
+        if (e.target.id === 'article-modal') closeModal();
+    });
+
+    // Navigation click handlers
+    document.querySelectorAll('.nav-link[data-section]').forEach(link => {
+        link.addEventListener('click', (e) => {
+            e.preventDefault();
+            document.querySelectorAll('.nav-link').forEach(l => l.classList.remove('active'));
+            link.classList.add('active');
+            currentSection = link.dataset.section;
+            renderHeadlines(currentSection);
+        });
+    });
+
+    function playHeadlines() {
+        const status = document.getElementById('audio-status');
+        const audio = document.getElementById('main-audio');
+        const source = document.getElementById('audio-source');
+        
+        status.textContent = `Loading ${currentSection} Headlines...`;
+        document.getElementById('audio-player').classList.add('active');
+        
+        fetch(`/get_audio/${currentSection}`)
+            .then(res => {
+                if (!res.ok) throw new Error("Audio not found");
+                return res.json();
+            })
+            .then(data => {
+                source.src = data.url;
+                audio.load();
+                audio.play();
+                status.textContent = `Playing ${currentSection} Headlines`;
+            })
+            .catch(err => {
+                console.error(err);
+                status.textContent = "Error loading audio.";
+            });
+    }
+
+    function compileNews() {
+        const input = document.getElementById('compile-input').value;
+        const indices = input.split(',').map(n => parseInt(n.trim())).filter(n => !isNaN(n));
+
+        if (indices.length === 0) {
+            alert('Please enter valid headline numbers.');
+            return;
+        }
+
+        const status = document.getElementById('audio-status');
+        const audio = document.getElementById('main-audio');
+        const source = document.getElementById('audio-source');
+        
+        status.textContent = `Compiling articles ${indices.join(', ')}...`;
+        document.getElementById('audio-player').classList.add('active');
+        
+        fetch('/compile', {
+            method: 'POST',
+            headers: {'Content-Type': 'application/json'},
+            body: JSON.stringify({section: currentSection, indices: indices})
+        })
+        .then(res => {
+            if (!res.ok) throw new Error("Compilation failed");
+            return res.json();
+        })
+        .then(data => {
+            source.src = data.url;
+            audio.load();
+            audio.play();
+            status.textContent = `Playing Custom Summary`;
+        })
+        .catch(err => {
+            console.error(err);
+            status.textContent = "Error generating summary.";
+        });
+    }
+
+    function closePlayer() {
+        document.getElementById('audio-player').classList.remove('active');
+        document.getElementById('main-audio').pause();
+    }
+
+    // Init
+    renderHeadlines(currentSection);
+</script>
+{% endblock %}

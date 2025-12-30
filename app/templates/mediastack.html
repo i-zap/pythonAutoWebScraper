@@ -1,0 +1,109 @@
+{% extends "base.html" %}
+
+{% block title %}Mediastack Feed{% endblock %}
+
+{% block content %}
+<!-- Mediastack-specific Navigation -->
+<nav class="nav">
+    <div class="nav-container">
+        <div class="nav-brand">
+            <span>🚀</span>
+            <span>Mediastack<span style="color:#e50914">Feed</span></span>
+        </div>
+        <div class="nav-links">
+            <a href="/" class="nav-link">
+                <span>Back to BBC</span>
+            </a>
+            {% for section in sections %}
+            <a href="#section-{{ section }}" class="nav-link">
+                <span>{{ section }}</span>
+            </a>
+            {% endfor %}
+        </div>
+    </div>
+</nav>
+
+<div class="mediastack-container">
+    {% for section, articles in articles_by_section.items() %}
+    
+    <!-- Netflix-style Section Header -->
+    <div class="section-header-wrapper" id="section-{{ section }}">
+        <h2 class="section-title">{{ section }}</h2>
+        <div class="section-line"></div>
+    </div>
+
+    <!-- Featured Hero (First Article) -->
+    {% if articles %}
+    {% set featured = articles[0] %}
+    <div class="hero-card" onclick="openModal('{{ featured.headline | replace("'", "\\'") }}', '{{ (featured.full_text or featured.summary) | replace("'", "\\'") | replace('\n', ' ') }}', '{{ featured.image_url }}')">
+        <div class="hero-bg" style="background-image: url('{{ featured.image_url or 'https://via.placeholder.com/1200x600?text=Top+Story' }}');"></div>
+        <div class="hero-overlay">
+            <span class="trending-badge">Trending in {{ section }}</span>
+            <h1>{{ featured.headline }}</h1>
+            <p>{{ featured.summary[:150] }}...</p>
+        </div>
+    </div>
+
+    <!-- Pinterest Masonry Grid (Remaining Articles) -->
+    <div class="masonry-grid">
+        {% for article in articles[1:] %}
+        <div class="pin-card" onclick="openModal('{{ article.headline | replace("'", "\\'") }}', '{{ (article.full_text or article.summary) | replace("'", "\\'") | replace('\n', ' ') }}', '{{ article.image_url }}')">
+            <div class="pin-img-wrapper">
+                <img src="{{ article.image_url or 'https://via.placeholder.com/400x300?text=News' }}" alt="{{ article.headline }}" loading="lazy">
+                <div class="pin-hover-overlay">
+                    <span>Read More</span>
+                </div>
+            </div>
+            <div class="pin-content">
+                <h3>{{ article.headline }}</h3>
+                <p class="pin-meta">{{ article.published_date.strftime('%b %d, %H:%M') }}</p>
+            </div>
+        </div>
+        {% endfor %}
+    </div>
+    {% else %}
+    <p class="no-content">No articles found. Please run the fetcher.</p>
+    {% endif %}
+
+    {% endfor %}
+</div>
+
+<!-- Article Modal (Reused Logic) -->
+<div class="modal-overlay" id="article-modal">
+    <div class="modal-content">
+        <div class="modal-header">
+            <img src="" id="modal-img" class="modal-img" onerror="this.style.display='none'">
+            <div class="modal-close" onclick="closeModal()">
+                <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" x2="6" y1="6" y2="18"/><line x1="6" x2="18" y1="6" y2="18"/></svg>
+            </div>
+        </div>
+        <div class="modal-body">
+            <h2 id="modal-title" class="modal-title"></h2>
+            <div id="modal-text" class="modal-text"></div>
+        </div>
+    </div>
+</div>
+
+<script>
+function openModal(title, text, image) {
+    document.getElementById('modal-title').textContent = title;
+    document.getElementById('modal-text').innerText = text;
+    const img = document.getElementById('modal-img');
+    if (image && image !== 'None') {
+        img.src = image;
+        img.style.display = 'block';
+    } else {
+        img.style.display = 'none';
+    }
+    document.getElementById('article-modal').classList.add('active');
+}
+
+function closeModal() {
+    document.getElementById('article-modal').classList.remove('active');
+}
+
+document.getElementById('article-modal').addEventListener('click', (e) => {
+    if (e.target.id === 'article-modal') closeModal();
+});
+</script>
+{% endblock %}
