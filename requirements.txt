@@ -1,5 +1,4 @@
 anyio==4.8.0
-aptdaemon==2.0.2
 attrs==25.1.0
 autocommand==2.2.2
 babel==2.17.0
@@ -150,7 +149,6 @@ ubuntu-drivers-common==0.0.0
 ubuntu-pro-client==8001
 ufoLib2==0.17.0
 ufw==0.36.2
-unattended-upgrades==0.1
 unicodedata2==15.1.0
 urllib3==2.3.0
 usb-creator==0.3.16
