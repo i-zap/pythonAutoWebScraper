@@ -1,0 +1,106 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Crypto & Archives | The Daily Chronicle</title>
+    <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;700;900&family=Source+Sans+3:wght@300;400;600&display=swap" rel="stylesheet">
+    <style>
+        /* Reusing core styles for consistency */
+        :root {
+            --color-ink: #1a1a1a;
+            --color-paper: #fdfcfa;
+            --color-accent: #2563eb; /* Blue for Tech/Crypto */
+            --font-display: 'Playfair Display', serif;
+            --font-body: 'Source Sans 3', sans-serif;
+        }
+        body { font-family: var(--font-body); background: var(--color-paper); color: var(--color-ink); margin: 0; }
+        .container { max-width: 1200px; margin: 0 auto; padding: 0 20px; }
+        
+        /* Header */
+        .header { padding: 40px 0; text-align: center; border-bottom: 1px solid #ddd; }
+        .logo { font-family: var(--font-display); font-size: 2.5rem; font-weight: 900; text-transform: uppercase; letter-spacing: -1px; }
+        .nav { display: flex; justify-content: center; gap: 30px; margin-top: 20px; }
+        .nav a { text-decoration: none; color: var(--color-ink); font-weight: 600; text-transform: uppercase; font-size: 0.9rem; }
+        .nav a:hover { color: var(--color-accent); }
+
+        /* Modern Crypto Grid */
+        .crypto-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+            gap: 30px;
+            margin: 40px 0;
+        }
+
+        .crypto-card {
+            background: white;
+            border: 1px solid #eee;
+            border-radius: 8px;
+            overflow: hidden;
+            transition: transform 0.2s;
+        }
+        .crypto-card:hover { transform: translateY(-5px); box-shadow: 0 10px 20px rgba(0,0,0,0.1); }
+
+        .crypto-img { width: 100%; height: 200px; object-fit: cover; }
+        .crypto-content { padding: 20px; }
+        .crypto-tag { color: var(--color-accent); font-weight: 700; font-size: 0.8rem; text-transform: uppercase; margin-bottom: 10px; display: block; }
+        .crypto-title { font-family: var(--font-display); font-size: 1.4rem; line-height: 1.2; margin-bottom: 10px; }
+        .crypto-excerpt { font-size: 0.95rem; color: #666; line-height: 1.5; }
+
+        /* Archives List */
+        .archive-list { max-width: 800px; margin: 0 auto 60px; }
+        .archive-item { display: flex; gap: 20px; padding: 20px 0; border-bottom: 1px solid #eee; }
+        .archive-date { font-weight: 700; color: #999; min-width: 100px; }
+        .archive-info h3 { font-family: var(--font-display); font-size: 1.2rem; margin-bottom: 5px; }
+        
+        .back-btn { position: fixed; top: 20px; left: 20px; background: var(--color-ink); color: white; padding: 10px 20px; text-decoration: none; border-radius: 4px; font-weight: 600; }
+    </style>
+</head>
+<body>
+
+    <a href="/mediastack" class="back-btn">← Back to Home</a>
+
+    <header class="header">
+        <div class="container">
+            <div class="logo">The Daily Chronicle</div>
+            <div class="nav">
+                <a href="/mediastack">Home</a>
+                <a href="#" style="color:var(--color-accent)">Crypto & Tech</a>
+                <a href="#">Archives</a>
+            </div>
+        </div>
+    </header>
+
+    <main class="container">
+        
+        <h2 style="font-family: var(--font-display); font-size: 2rem; margin-top: 60px;">Crypto & Technology</h2>
+        <div class="crypto-grid">
+            {% for article in articles['Crypto'] %}
+            <article class="crypto-card">
+                <img src="{{ article.image_url or 'https://via.placeholder.com/400x250?text=Crypto' }}" class="crypto-img">
+                <div class="crypto-content">
+                    <span class="crypto-tag">Technology</span>
+                    <h3 class="crypto-title">{{ article.headline }}</h3>
+                    <p class="crypto-excerpt">{{ article.summary[:100] }}...</p>
+                </div>
+            </article>
+            {% endfor %}
+        </div>
+
+        <h2 style="font-family: var(--font-display); font-size: 2rem; margin-top: 60px;">Recent Archives</h2>
+        <div class="archive-list">
+            {% for article in articles['Archives'] %}
+            <div class="archive-item">
+                <div class="archive-date">{{ article.published_date.strftime('%b %d') }}</div>
+                <div class="archive-info">
+                    <h3>{{ article.headline }}</h3>
+                    <p>{{ article.summary[:80] }}...</p>
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+
+    </main>
+
+</body>
+</html>

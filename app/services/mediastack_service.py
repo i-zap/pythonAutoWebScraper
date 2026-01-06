@@ -1,6 +1,6 @@
 import requests
 from flask import current_app
-from app.models.article import Article, db
+from app.models.mongodb_db import get_db
 from datetime import datetime
 import dateutil.parser
 import time
@@ -43,6 +43,7 @@ class MediastackService:
 
     @staticmethod
     def process_articles(articles_data, category):
+        db = get_db()
         # Map category names to display names
         if category == 'general':
             section_name = 'World News'
@@ -58,7 +59,7 @@ class MediastackService:
                 continue
                 
             # Check if exists
-            existing = Article.query.filter_by(url=url).first()
+            existing = db.articles.find_one({'url': url})
             if existing:
                 continue
                 
@@ -67,31 +68,28 @@ class MediastackService:
             if item.get('published_at'):
                 try:
                     published_at = dateutil.parser.parse(item.get('published_at'))
-                    # Ensure timezone naive for SQLite if needed, or keeping it aware. 
-                    # SQLAlchemy/SQLite often prefers naive UTC.
                     if published_at.tzinfo:
                          published_at = published_at.replace(tzinfo=None)
                 except:
                     pass
 
-            # Create Article
-            # User wants summary to be the description provided by Mediastack
             description = item.get('description') or "No summary available."
             
-            new_article = Article(
-                headline=title,
-                url=url,
-                section=section_name,
-                full_text=description, # Using description as full text
-                summary=description,   # And as summary
-                image_url=item.get('image'),
-                source='Mediastack',
-                published_date=published_at,
-                daily_index=0 # Will be set later if we want ordering
-            )
+            article_doc = {
+                'headline': title,
+                'url': url,
+                'section': section_name,
+                'full_text': description, 
+                'summary': description,
+                'image_url': item.get('image'),
+                'source': 'Mediastack',
+                'published_date': published_at,
+                'daily_index': 0,
+                'is_read': False
+            }
             
-            db.session.add(new_article)
+            db.articles.insert_one(article_doc)
             count += 1
             
-        db.session.commit()
         print(f"Saved {count} articles for {section_name}")
+

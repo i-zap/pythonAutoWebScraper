@@ -1,2 +1,7 @@
 .venv
 .env
+app/static/audio/*.mp3
+*.db
+__pycache__/
+.env
+data/

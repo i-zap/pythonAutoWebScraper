@@ -19,53 +19,90 @@
                 <span>{{ section }}</span>
             </a>
             {% endfor %}
+            <form action="{{ url_for('main.mediastack_page') }}" method="get" class="search-form">
+                <input type="text" name="q" placeholder="Search news..." value="{{ request.args.get('q', '') }}" class="search-input">
+                <button type="submit" class="search-btn">🔍</button>
+            </form>
         </div>
     </div>
 </nav>
 
 <div class="mediastack-container">
-    {% for section, articles in articles_by_section.items() %}
-    
-    <!-- Netflix-style Section Header -->
-    <div class="section-header-wrapper" id="section-{{ section }}">
-        <h2 class="section-title">{{ section }}</h2>
-        <div class="section-line"></div>
-    </div>
+    <div class="page-layout">
+        <!-- Main Feed -->
+        <main class="main-content">
+            {% for section, articles in articles_by_section.items() %}
+            
+            <!-- Netflix-style Section Header -->
+            <div class="section-header-wrapper" id="section-{{ section }}">
+                <h2 class="section-title">{{ section }}</h2>
+                <div class="section-line"></div>
+            </div>
 
-    <!-- Featured Hero (First Article) -->
-    {% if articles %}
-    {% set featured = articles[0] %}
-    <div class="hero-card" onclick="openModal('{{ featured.headline | replace("'", "\\'") }}', '{{ (featured.full_text or featured.summary) | replace("'", "\\'") | replace('\n', ' ') }}', '{{ featured.image_url }}')">
-        <div class="hero-bg" style="background-image: url('{{ featured.image_url or 'https://via.placeholder.com/1200x600?text=Top+Story' }}');"></div>
-        <div class="hero-overlay">
-            <span class="trending-badge">Trending in {{ section }}</span>
-            <h1>{{ featured.headline }}</h1>
-            <p>{{ featured.summary[:150] }}...</p>
-        </div>
-    </div>
-
-    <!-- Pinterest Masonry Grid (Remaining Articles) -->
-    <div class="masonry-grid">
-        {% for article in articles[1:] %}
-        <div class="pin-card" onclick="openModal('{{ article.headline | replace("'", "\\'") }}', '{{ (article.full_text or article.summary) | replace("'", "\\'") | replace('\n', ' ') }}', '{{ article.image_url }}')">
-            <div class="pin-img-wrapper">
-                <img src="{{ article.image_url or 'https://via.placeholder.com/400x300?text=News' }}" alt="{{ article.headline }}" loading="lazy">
-                <div class="pin-hover-overlay">
-                    <span>Read More</span>
+            <!-- Featured Hero (First Article) -->
+            {% if articles %}
+            {% set featured = articles[0] %}
+            <div class="hero-card" onclick="openModal('{{ featured.headline | replace("'", "\\'") }}', '{{ (featured.full_text or featured.summary) | replace("'", "\\'") | replace('\n', ' ') }}', '{{ featured.image_url }}')">
+                <div class="hero-bg" style="background-image: url('{{ featured.image_url or 'https://via.placeholder.com/1200x600?text=Top+Story' }}');"></div>
+                <div class="hero-overlay">
+                    <span class="trending-badge">Trending in {{ section }}</span>
+                    <h1>{{ featured.headline }}</h1>
+                    <p>{{ featured.summary[:150] }}...</p>
                 </div>
             </div>
-            <div class="pin-content">
-                <h3>{{ article.headline }}</h3>
-                <p class="pin-meta">{{ article.published_date.strftime('%b %d, %H:%M') }}</p>
-            </div>
-        </div>
-        {% endfor %}
-    </div>
-    {% else %}
-    <p class="no-content">No articles found. Please run the fetcher.</p>
-    {% endif %}
 
-    {% endfor %}
+            <!-- Pinterest Masonry Grid (Remaining Articles) -->
+            <div class="masonry-grid">
+                {% for article in articles[1:] %}
+                <div class="pin-card" onclick="openModal('{{ article.headline | replace("'", "\\'") }}', '{{ (article.full_text or article.summary) | replace("'", "\\'") | replace('\n', ' ') }}', '{{ article.image_url }}')">
+                    <div class="pin-img-wrapper">
+                        <img src="{{ article.image_url or 'https://via.placeholder.com/400x300?text=News' }}" alt="{{ article.headline }}" loading="lazy">
+                        <div class="pin-hover-overlay">
+                            <span>Read More</span>
+                        </div>
+                    </div>
+                    <div class="pin-content">
+                        <h3>{{ article.headline }}</h3>
+                        <p class="pin-meta">{{ article.published_date.strftime('%b %d, %H:%M') }}</p>
+                    </div>
+                </div>
+                {% endfor %}
+            </div>
+            {% endif %}
+
+            {% else %}
+            <div style="text-align: center; padding: 4rem; color: var(--muted);">
+                <div style="font-size: 4rem; margin-bottom: 1rem;">📭</div>
+                <h2 style="font-size: 2rem; color: var(--text); margin-bottom: 0.5rem;">Content not yet updated</h2>
+                <p>We couldn't find any articles matching your search criteria.</p>
+                <a href="{{ url_for('main.mediastack_page') }}" style="display: inline-block; margin-top: 1.5rem; color: var(--text); text-decoration: underline;">Clear Search</a>
+            </div>
+            {% endfor %}
+        </main>
+
+        <!-- Sidebar -->
+        <aside class="sidebar">
+            <div class="ad-widget">
+                <div class="ad-label">Advertisement</div>
+                <div class="ad-content">
+                    <h3>Your Ad Here</h3>
+                    <p>Reach millions of readers daily. Contact our sales team.</p>
+                    <button class="btn btn-outline" style="margin-top:10px; font-size:0.8rem;">Learn More</button>
+                </div>
+            </div>
+
+            <div class="sidebar-widget">
+                <h4 class="widget-title">Trending Topics</h4>
+                <div class="topic-tags">
+                    <span class="tag">#AI</span>
+                    <span class="tag">#Crypto</span>
+                    <span class="tag">#Markets</span>
+                    <span class="tag">#SpaceX</span>
+                    <span class="tag">#Politics</span>
+                </div>
+            </div>
+        </aside>
+    </div>
 </div>
 
 <!-- Article Modal (Reused Logic) -->

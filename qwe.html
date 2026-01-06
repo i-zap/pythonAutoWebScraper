@@ -1,0 +1,1322 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="Business News - Markets, Finance, Economy, Stocks, and Corporate News">
+    <title>Business News | Markets & Finance</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;600;700;800&family=Source+Sans+3:wght@300;400;500;600;700&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        :root {
+            --primary-dark: #0a1628;
+            --primary-blue: #1a365d;
+            --accent-gold: #d4a855;
+            --accent-green: #10b981;
+            --accent-red: #ef4444;
+            --text-primary: #1e293b;
+            --text-secondary: #64748b;
+            --text-light: #94a3b8;
+            --bg-light: #f8fafc;
+            --bg-card: #ffffff;
+            --border-color: #e2e8f0;
+            --shadow-sm: 0 1px 2px rgba(0,0,0,0.05);
+            --shadow-md: 0 4px 6px -1px rgba(0,0,0,0.1);
+            --shadow-lg: 0 10px 15px -3px rgba(0,0,0,0.1);
+            --transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        body {
+            font-family: 'Source Sans 3', -apple-system, BlinkMacSystemFont, sans-serif;
+            background-color: var(--bg-light);
+            color: var(--text-primary);
+            line-height: 1.6;
+        }
+
+        /* Header */
+        .header {
+            background: linear-gradient(135deg, var(--primary-dark) 0%, var(--primary-blue) 100%);
+            color: white;
+            padding: 0;
+            position: sticky;
+            top: 0;
+            z-index: 1000;
+            box-shadow: var(--shadow-lg);
+        }
+
+        .header-top {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 12px 5%;
+            border-bottom: 1px solid rgba(255,255,255,0.1);
+        }
+
+        .logo {
+            font-family: 'Playfair Display', serif;
+            font-size: 2rem;
+            font-weight: 800;
+            letter-spacing: -1px;
+        }
+
+        .logo span {
+            color: var(--accent-gold);
+        }
+
+        .header-date {
+            font-size: 0.85rem;
+            color: rgba(255,255,255,0.7);
+            font-family: 'IBM Plex Mono', monospace;
+        }
+
+        .header-nav {
+            display: flex;
+            justify-content: center;
+            gap: 2rem;
+            padding: 14px 5%;
+            background: rgba(0,0,0,0.2);
+        }
+
+        .header-nav a {
+            color: rgba(255,255,255,0.85);
+            text-decoration: none;
+            font-weight: 500;
+            font-size: 0.9rem;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            padding: 6px 12px;
+            border-radius: 4px;
+            transition: var(--transition);
+        }
+
+        .header-nav a:hover,
+        .header-nav a.active {
+            color: white;
+            background: rgba(255,255,255,0.1);
+        }
+
+        .header-nav a.active {
+            color: var(--accent-gold);
+        }
+
+        /* Market Ticker */
+        .market-ticker {
+            background: var(--primary-dark);
+            padding: 10px 0;
+            overflow: hidden;
+            border-bottom: 2px solid var(--accent-gold);
+        }
+
+        .ticker-wrapper {
+            display: flex;
+            animation: tickerScroll 40s linear infinite;
+        }
+
+        .ticker-wrapper:hover {
+            animation-play-state: paused;
+        }
+
+        @keyframes tickerScroll {
+            0% { transform: translateX(0); }
+            100% { transform: translateX(-50%); }
+        }
+
+        .ticker-item {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            padding: 0 30px;
+            white-space: nowrap;
+            font-family: 'IBM Plex Mono', monospace;
+            font-size: 0.85rem;
+        }
+
+        .ticker-symbol {
+            color: white;
+            font-weight: 600;
+        }
+
+        .ticker-price {
+            color: rgba(255,255,255,0.8);
+        }
+
+        .ticker-change {
+            padding: 2px 8px;
+            border-radius: 3px;
+            font-weight: 500;
+            font-size: 0.8rem;
+        }
+
+        .ticker-change.up {
+            background: rgba(16, 185, 129, 0.2);
+            color: var(--accent-green);
+        }
+
+        .ticker-change.down {
+            background: rgba(239, 68, 68, 0.2);
+            color: var(--accent-red);
+        }
+
+        /* Main Container */
+        .main-container {
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 30px 20px;
+        }
+
+        /* Section Header */
+        .section-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 25px;
+            padding-bottom: 15px;
+            border-bottom: 3px solid var(--primary-dark);
+        }
+
+        .section-title {
+            font-family: 'Playfair Display', serif;
+            font-size: 1.8rem;
+            font-weight: 700;
+            color: var(--primary-dark);
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .section-title::before {
+            content: '';
+            width: 6px;
+            height: 30px;
+            background: var(--accent-gold);
+            border-radius: 3px;
+        }
+
+        .view-all {
+            color: var(--primary-blue);
+            text-decoration: none;
+            font-weight: 600;
+            font-size: 0.9rem;
+            display: flex;
+            align-items: center;
+            gap: 5px;
+            transition: var(--transition);
+        }
+
+        .view-all:hover {
+            color: var(--accent-gold);
+        }
+
+        /* Hero Section */
+        .hero-grid {
+            display: grid;
+            grid-template-columns: 1.5fr 1fr;
+            gap: 25px;
+            margin-bottom: 40px;
+        }
+
+        .hero-main {
+            position: relative;
+            border-radius: 12px;
+            overflow: hidden;
+            box-shadow: var(--shadow-lg);
+        }
+
+        .hero-main img {
+            width: 100%;
+            height: 450px;
+            object-fit: cover;
+        }
+
+        .hero-main .overlay {
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            right: 0;
+            padding: 40px 30px;
+            background: linear-gradient(transparent, rgba(0,0,0,0.9));
+            color: white;
+        }
+
+        .hero-main .category-tag {
+            display: inline-block;
+            background: var(--accent-gold);
+            color: var(--primary-dark);
+            padding: 5px 15px;
+            font-size: 0.75rem;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            border-radius: 3px;
+            margin-bottom: 15px;
+        }
+
+        .hero-main h2 {
+            font-family: 'Playfair Display', serif;
+            font-size: 2rem;
+            font-weight: 700;
+            line-height: 1.3;
+            margin-bottom: 12px;
+        }
+
+        .hero-main p {
+            color: rgba(255,255,255,0.8);
+            font-size: 1rem;
+            line-height: 1.6;
+        }
+
+        .hero-sidebar {
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+        }
+
+        .hero-card {
+            background: var(--bg-card);
+            border-radius: 10px;
+            overflow: hidden;
+            display: flex;
+            gap: 15px;
+            padding: 15px;
+            box-shadow: var(--shadow-sm);
+            transition: var(--transition);
+            cursor: pointer;
+            border: 1px solid var(--border-color);
+        }
+
+        .hero-card:hover {
+            box-shadow: var(--shadow-md);
+            transform: translateY(-2px);
+        }
+
+        .hero-card img {
+            width: 120px;
+            height: 90px;
+            object-fit: cover;
+            border-radius: 6px;
+            flex-shrink: 0;
+        }
+
+        .hero-card-content h3 {
+            font-family: 'Playfair Display', serif;
+            font-size: 1rem;
+            font-weight: 600;
+            line-height: 1.4;
+            margin-bottom: 8px;
+            color: var(--text-primary);
+        }
+
+        .hero-card-content .meta {
+            font-size: 0.8rem;
+            color: var(--text-light);
+            display: flex;
+            gap: 12px;
+        }
+
+        /* Market Overview */
+        .market-overview {
+            background: var(--bg-card);
+            border-radius: 12px;
+            padding: 25px;
+            margin-bottom: 40px;
+            box-shadow: var(--shadow-sm);
+            border: 1px solid var(--border-color);
+        }
+
+        .market-overview h3 {
+            font-family: 'Playfair Display', serif;
+            font-size: 1.3rem;
+            margin-bottom: 20px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .market-overview h3::before {
+            content: '📊';
+        }
+
+        .market-cards {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 20px;
+        }
+
+        .market-card {
+            background: var(--bg-light);
+            padding: 20px;
+            border-radius: 10px;
+            border: 1px solid var(--border-color);
+            transition: var(--transition);
+        }
+
+        .market-card:hover {
+            border-color: var(--accent-gold);
+        }
+
+        .market-card .name {
+            font-size: 0.85rem;
+            color: var(--text-secondary);
+            margin-bottom: 5px;
+            font-weight: 500;
+        }
+
+        .market-card .value {
+            font-family: 'IBM Plex Mono', monospace;
+            font-size: 1.5rem;
+            font-weight: 600;
+            color: var(--text-primary);
+            margin-bottom: 8px;
+        }
+
+        .market-card .change {
+            font-size: 0.9rem;
+            font-weight: 600;
+            display: flex;
+            align-items: center;
+            gap: 5px;
+        }
+
+        .market-card .change.positive {
+            color: var(--accent-green);
+        }
+
+        .market-card .change.negative {
+            color: var(--accent-red);
+        }
+
+        /* Content Grid */
+        .content-grid {
+            display: grid;
+            grid-template-columns: 2fr 1fr;
+            gap: 30px;
+        }
+
+        /* Article List */
+        .article-list {
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+        }
+
+        .article-card {
+            background: var(--bg-card);
+            border-radius: 10px;
+            overflow: hidden;
+            display: flex;
+            gap: 20px;
+            padding: 20px;
+            box-shadow: var(--shadow-sm);
+            transition: var(--transition);
+            cursor: pointer;
+            border: 1px solid var(--border-color);
+        }
+
+        .article-card:hover {
+            box-shadow: var(--shadow-md);
+            border-color: var(--accent-gold);
+        }
+
+        .article-card img {
+            width: 200px;
+            height: 140px;
+            object-fit: cover;
+            border-radius: 8px;
+            flex-shrink: 0;
+        }
+
+        .article-content {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .article-category {
+            display: inline-block;
+            background: linear-gradient(135deg, var(--primary-dark), var(--primary-blue));
+            color: white;
+            padding: 4px 12px;
+            font-size: 0.7rem;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            border-radius: 3px;
+            margin-bottom: 10px;
+            width: fit-content;
+        }
+
+        .article-content h3 {
+            font-family: 'Playfair Display', serif;
+            font-size: 1.2rem;
+            font-weight: 600;
+            line-height: 1.4;
+            margin-bottom: 10px;
+            color: var(--text-primary);
+        }
+
+        .article-content p {
+            color: var(--text-secondary);
+            font-size: 0.95rem;
+            line-height: 1.6;
+            flex: 1;
+        }
+
+        .article-meta {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            margin-top: 12px;
+            font-size: 0.85rem;
+            color: var(--text-light);
+        }
+
+        .article-meta .author {
+            font-weight: 600;
+            color: var(--primary-blue);
+        }
+
+        /* Sidebar */
+        .sidebar {
+            display: flex;
+            flex-direction: column;
+            gap: 25px;
+        }
+
+        .sidebar-widget {
+            background: var(--bg-card);
+            border-radius: 12px;
+            padding: 20px;
+            box-shadow: var(--shadow-sm);
+            border: 1px solid var(--border-color);
+        }
+
+        .widget-title {
+            font-family: 'Playfair Display', serif;
+            font-size: 1.1rem;
+            font-weight: 700;
+            margin-bottom: 18px;
+            padding-bottom: 12px;
+            border-bottom: 2px solid var(--border-color);
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        /* Trending Stocks */
+        .stock-list {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+
+        .stock-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 12px;
+            background: var(--bg-light);
+            border-radius: 8px;
+            transition: var(--transition);
+            cursor: pointer;
+        }
+
+        .stock-item:hover {
+            background: rgba(212, 168, 85, 0.1);
+        }
+
+        .stock-info {
+            display: flex;
+            flex-direction: column;
+        }
+
+        .stock-symbol {
+            font-family: 'IBM Plex Mono', monospace;
+            font-weight: 600;
+            font-size: 0.9rem;
+            color: var(--text-primary);
+        }
+
+        .stock-name {
+            font-size: 0.8rem;
+            color: var(--text-light);
+        }
+
+        .stock-data {
+            text-align: right;
+        }
+
+        .stock-price {
+            font-family: 'IBM Plex Mono', monospace;
+            font-weight: 600;
+            font-size: 0.95rem;
+        }
+
+        .stock-change {
+            font-size: 0.8rem;
+            font-weight: 600;
+        }
+
+        .stock-change.up {
+            color: var(--accent-green);
+        }
+
+        .stock-change.down {
+            color: var(--accent-red);
+        }
+
+        /* Newsletter */
+        .newsletter-widget {
+            background: linear-gradient(135deg, var(--primary-dark), var(--primary-blue));
+            color: white;
+        }
+
+        .newsletter-widget .widget-title {
+            color: white;
+            border-bottom-color: rgba(255,255,255,0.2);
+        }
+
+        .newsletter-widget p {
+            font-size: 0.9rem;
+            margin-bottom: 15px;
+            opacity: 0.9;
+        }
+
+        .newsletter-form {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+
+        .newsletter-form input {
+            padding: 12px 15px;
+            border: none;
+            border-radius: 6px;
+            font-size: 0.9rem;
+            background: rgba(255,255,255,0.1);
+            color: white;
+            border: 1px solid rgba(255,255,255,0.2);
+        }
+
+        .newsletter-form input::placeholder {
+            color: rgba(255,255,255,0.6);
+        }
+
+        .newsletter-form input:focus {
+            outline: none;
+            background: rgba(255,255,255,0.15);
+            border-color: var(--accent-gold);
+        }
+
+        .newsletter-form button {
+            padding: 12px 20px;
+            background: var(--accent-gold);
+            color: var(--primary-dark);
+            border: none;
+            border-radius: 6px;
+            font-weight: 700;
+            cursor: pointer;
+            transition: var(--transition);
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .newsletter-form button:hover {
+            background: #e5b95f;
+            transform: translateY(-1px);
+        }
+
+        /* Quick Stats */
+        .quick-stats {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 12px;
+        }
+
+        .stat-box {
+            background: var(--bg-light);
+            padding: 15px;
+            border-radius: 8px;
+            text-align: center;
+        }
+
+        .stat-value {
+            font-family: 'IBM Plex Mono', monospace;
+            font-size: 1.4rem;
+            font-weight: 700;
+            color: var(--primary-blue);
+        }
+
+        .stat-label {
+            font-size: 0.75rem;
+            color: var(--text-light);
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            margin-top: 4px;
+        }
+
+        /* CEO Spotlight */
+        .ceo-list {
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+        }
+
+        .ceo-item {
+            display: flex;
+            gap: 12px;
+            align-items: center;
+            padding: 10px;
+            border-radius: 8px;
+            transition: var(--transition);
+            cursor: pointer;
+        }
+
+        .ceo-item:hover {
+            background: var(--bg-light);
+        }
+
+        .ceo-avatar {
+            width: 50px;
+            height: 50px;
+            border-radius: 50%;
+            object-fit: cover;
+            border: 2px solid var(--accent-gold);
+        }
+
+        .ceo-info h4 {
+            font-size: 0.95rem;
+            font-weight: 600;
+            color: var(--text-primary);
+        }
+
+        .ceo-info p {
+            font-size: 0.8rem;
+            color: var(--text-light);
+        }
+
+        /* Footer */
+        .footer {
+            background: var(--primary-dark);
+            color: white;
+            margin-top: 50px;
+            padding: 40px 5% 20px;
+        }
+
+        .footer-content {
+            max-width: 1400px;
+            margin: 0 auto;
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 30px;
+            margin-bottom: 30px;
+        }
+
+        .footer-section h4 {
+            font-family: 'Playfair Display', serif;
+            font-size: 1.1rem;
+            margin-bottom: 15px;
+            color: var(--accent-gold);
+        }
+
+        .footer-section ul {
+            list-style: none;
+        }
+
+        .footer-section li {
+            margin-bottom: 8px;
+        }
+
+        .footer-section a {
+            color: rgba(255,255,255,0.7);
+            text-decoration: none;
+            font-size: 0.9rem;
+            transition: var(--transition);
+        }
+
+        .footer-section a:hover {
+            color: white;
+        }
+
+        .footer-bottom {
+            text-align: center;
+            padding-top: 20px;
+            border-top: 1px solid rgba(255,255,255,0.1);
+            font-size: 0.85rem;
+            color: rgba(255,255,255,0.5);
+        }
+
+        /* Responsive */
+        @media (max-width: 1024px) {
+            .hero-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .hero-sidebar {
+                flex-direction: row;
+                overflow-x: auto;
+            }
+
+            .hero-card {
+                min-width: 300px;
+            }
+
+            .content-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .sidebar {
+                flex-direction: row;
+                flex-wrap: wrap;
+            }
+
+            .sidebar-widget {
+                flex: 1;
+                min-width: 280px;
+            }
+        }
+
+        @media (max-width: 768px) {
+            .header-nav {
+                flex-wrap: wrap;
+                gap: 10px;
+                justify-content: center;
+            }
+
+            .header-nav a {
+                font-size: 0.8rem;
+                padding: 5px 10px;
+            }
+
+            .hero-main img {
+                height: 300px;
+            }
+
+            .hero-main h2 {
+                font-size: 1.5rem;
+            }
+
+            .article-card {
+                flex-direction: column;
+            }
+
+            .article-card img {
+                width: 100%;
+                height: 180px;
+            }
+
+            .market-cards {
+                grid-template-columns: repeat(2, 1fr);
+            }
+
+            .section-title {
+                font-size: 1.4rem;
+            }
+        }
+
+        @media (max-width: 480px) {
+            .logo {
+                font-size: 1.5rem;
+            }
+
+            .header-top {
+                flex-direction: column;
+                gap: 8px;
+            }
+
+            .market-cards {
+                grid-template-columns: 1fr;
+            }
+
+            .quick-stats {
+                grid-template-columns: 1fr;
+            }
+
+            .hero-sidebar {
+                flex-direction: column;
+            }
+
+            .hero-card {
+                min-width: 100%;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- Header -->
+    <header class="header">
+        <div class="header-top">
+            <div class="logo">Business<span>Daily</span></div>
+            <div class="header-date" id="currentDate"></div>
+        </div>
+        <nav class="header-nav">
+            <a href="news-website.html">Home</a>
+            <a href="#" class="active">Business</a>
+            <a href="#">Markets</a>
+            <a href="#">Technology</a>
+            <a href="#">Economy</a>
+            <a href="#">Opinion</a>
+            <a href="#">Crypto</a>
+        </nav>
+    </header>
+
+    <!-- Market Ticker -->
+    <div class="market-ticker">
+        <div class="ticker-wrapper" id="tickerWrapper">
+            <div class="ticker-item">
+                <span class="ticker-symbol">AAPL</span>
+                <span class="ticker-price">$189.84</span>
+                <span class="ticker-change up">+1.23%</span>
+            </div>
+            <div class="ticker-item">
+                <span class="ticker-symbol">GOOGL</span>
+                <span class="ticker-price">$141.16</span>
+                <span class="ticker-change up">+0.87%</span>
+            </div>
+            <div class="ticker-item">
+                <span class="ticker-symbol">MSFT</span>
+                <span class="ticker-price">$378.91</span>
+                <span class="ticker-change down">-0.42%</span>
+            </div>
+            <div class="ticker-item">
+                <span class="ticker-symbol">AMZN</span>
+                <span class="ticker-price">$178.25</span>
+                <span class="ticker-change up">+2.15%</span>
+            </div>
+            <div class="ticker-item">
+                <span class="ticker-symbol">TSLA</span>
+                <span class="ticker-price">$248.48</span>
+                <span class="ticker-change down">-1.78%</span>
+            </div>
+            <div class="ticker-item">
+                <span class="ticker-symbol">META</span>
+                <span class="ticker-price">$505.02</span>
+                <span class="ticker-change up">+0.95%</span>
+            </div>
+            <div class="ticker-item">
+                <span class="ticker-symbol">NVDA</span>
+                <span class="ticker-price">$495.22</span>
+                <span class="ticker-change up">+3.42%</span>
+            </div>
+            <div class="ticker-item">
+                <span class="ticker-symbol">JPM</span>
+                <span class="ticker-price">$171.63</span>
+                <span class="ticker-change down">-0.31%</span>
+            </div>
+            <div class="ticker-item">
+                <span class="ticker-symbol">V</span>
+                <span class="ticker-price">$262.45</span>
+                <span class="ticker-change up">+0.56%</span>
+            </div>
+            <div class="ticker-item">
+                <span class="ticker-symbol">BRK.B</span>
+                <span class="ticker-price">$363.28</span>
+                <span class="ticker-change up">+0.18%</span>
+            </div>
+        </div>
+    </div>
+
+    <!-- Main Container -->
+    <main class="main-container">
+        <!-- Section Header -->
+        <div class="section-header">
+            <h1 class="section-title">Business News</h1>
+            <a href="#" class="view-all">View All Stories →</a>
+        </div>
+
+        <!-- Hero Grid -->
+        <div class="hero-grid">
+            <article class="hero-main">
+                <img src="https://images.unsplash.com/photo-1460925895917-afdab827c52f?w=800&h=500&fit=crop" alt="Tech stocks surge">
+                <div class="overlay">
+                    <span class="category-tag">Breaking</span>
+                    <h2>Tech Giants Lead Market Rally as AI Investments Pay Off</h2>
+                    <p>Major technology companies are seeing unprecedented growth as artificial intelligence initiatives begin generating significant revenue streams, pushing markets to new highs.</p>
+                </div>
+            </article>
+            <div class="hero-sidebar">
+                <article class="hero-card">
+                    <img src="https://images.unsplash.com/photo-1611974789855-9c2a0a7236a3?w=200&h=150&fit=crop" alt="Stock market">
+                    <div class="hero-card-content">
+                        <h3>Federal Reserve Signals Potential Rate Cuts in Early 2025</h3>
+                        <div class="meta">
+                            <span>2 hours ago</span>
+                            <span>Economy</span>
+                        </div>
+                    </div>
+                </article>
+                <article class="hero-card">
+                    <img src="https://images.unsplash.com/photo-1559526324-4b87b5e36e44?w=200&h=150&fit=crop" alt="Merger deal">
+                    <div class="hero-card-content">
+                        <h3>Major Pharmaceutical Merger Creates $200B Healthcare Giant</h3>
+                        <div class="meta">
+                            <span>4 hours ago</span>
+                            <span>M&A</span>
+                        </div>
+                    </div>
+                </article>
+                <article class="hero-card">
+                    <img src="https://images.unsplash.com/photo-1518186285589-2f7649de83e0?w=200&h=150&fit=crop" alt="Retail earnings">
+                    <div class="hero-card-content">
+                        <h3>Holiday Retail Sales Exceed Expectations Across All Sectors</h3>
+                        <div class="meta">
+                            <span>5 hours ago</span>
+                            <span>Retail</span>
+                        </div>
+                    </div>
+                </article>
+            </div>
+        </div>
+
+        <!-- Market Overview -->
+        <section class="market-overview">
+            <h3>Market Overview</h3>
+            <div class="market-cards">
+                <div class="market-card">
+                    <div class="name">S&P 500</div>
+                    <div class="value">4,769.83</div>
+                    <div class="change positive">▲ +42.65 (0.90%)</div>
+                </div>
+                <div class="market-card">
+                    <div class="name">Dow Jones</div>
+                    <div class="value">37,545.33</div>
+                    <div class="change positive">▲ +158.11 (0.42%)</div>
+                </div>
+                <div class="market-card">
+                    <div class="name">Nasdaq</div>
+                    <div class="value">15,074.57</div>
+                    <div class="change positive">▲ +189.24 (1.27%)</div>
+                </div>
+                <div class="market-card">
+                    <div class="name">10-Year Treasury</div>
+                    <div class="value">3.89%</div>
+                    <div class="change negative">▼ -0.05 (-1.27%)</div>
+                </div>
+                <div class="market-card">
+                    <div class="name">Crude Oil (WTI)</div>
+                    <div class="value">$72.47</div>
+                    <div class="change negative">▼ -1.23 (-1.67%)</div>
+                </div>
+                <div class="market-card">
+                    <div class="name">Gold</div>
+                    <div class="value">$2,063.80</div>
+                    <div class="change positive">▲ +8.40 (0.41%)</div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Content Grid -->
+        <div class="content-grid">
+            <!-- Article List -->
+            <div class="article-list">
+                <article class="article-card">
+                    <img src="https://images.unsplash.com/photo-1551288049-bebda4e38f71?w=300&h=200&fit=crop" alt="Earnings report">
+                    <div class="article-content">
+                        <span class="article-category">Earnings</span>
+                        <h3>Q4 Earnings Season Kicks Off With Strong Bank Results</h3>
+                        <p>Major banks report better-than-expected profits as investment banking activity recovers and interest income remains elevated.</p>
+                        <div class="article-meta">
+                            <span class="author">Michael Chen</span>
+                            <span>December 30, 2024</span>
+                            <span>5 min read</span>
+                        </div>
+                    </div>
+                </article>
+                <article class="article-card">
+                    <img src="https://images.unsplash.com/photo-1563013544-824ae1b704d3?w=300&h=200&fit=crop" alt="Startup funding">
+                    <div class="article-content">
+                        <span class="article-category">Startups</span>
+                        <h3>AI Startup Secures Record $5 Billion Funding Round</h3>
+                        <p>The massive investment values the two-year-old company at $45 billion, marking the largest private funding round in history.</p>
+                        <div class="article-meta">
+                            <span class="author">Sarah Williams</span>
+                            <span>December 30, 2024</span>
+                            <span>4 min read</span>
+                        </div>
+                    </div>
+                </article>
+                <article class="article-card">
+                    <img src="https://images.unsplash.com/photo-1454165804606-c3d57bc86b40?w=300&h=200&fit=crop" alt="Corporate strategy">
+                    <div class="article-content">
+                        <span class="article-category">Strategy</span>
+                        <h3>Fortune 500 Companies Accelerate Digital Transformation Plans</h3>
+                        <p>Survey reveals 78% of top companies are increasing technology budgets in 2025, with AI and automation leading priorities.</p>
+                        <div class="article-meta">
+                            <span class="author">Jennifer Park</span>
+                            <span>December 29, 2024</span>
+                            <span>6 min read</span>
+                        </div>
+                    </div>
+                </article>
+                <article class="article-card">
+                    <img src="https://images.unsplash.com/photo-1507679799987-c73779587ccf?w=300&h=200&fit=crop" alt="CEO interview">
+                    <div class="article-content">
+                        <span class="article-category">Leadership</span>
+                        <h3>Exclusive: Tesla CEO Discusses Expansion Into New Markets</h3>
+                        <p>In a rare interview, the electric vehicle pioneer outlines plans for entering Southeast Asian markets and new product categories.</p>
+                        <div class="article-meta">
+                            <span class="author">David Rodriguez</span>
+                            <span>December 29, 2024</span>
+                            <span>8 min read</span>
+                        </div>
+                    </div>
+                </article>
+                <article class="article-card">
+                    <img src="https://images.unsplash.com/photo-1486406146926-c627a92ad1ab?w=300&h=200&fit=crop" alt="Real estate">
+                    <div class="article-content">
+                        <span class="article-category">Real Estate</span>
+                        <h3>Commercial Real Estate Shows Signs of Recovery</h3>
+                        <p>Office vacancy rates stabilize for first time since 2020 as companies adjust to hybrid work models and new developments.</p>
+                        <div class="article-meta">
+                            <span class="author">Amanda Foster</span>
+                            <span>December 28, 2024</span>
+                            <span>5 min read</span>
+                        </div>
+                    </div>
+                </article>
+                <article class="article-card">
+                    <img src="https://images.unsplash.com/photo-1535320903710-d993d3d77d29?w=300&h=200&fit=crop" alt="Global trade">
+                    <div class="article-content">
+                        <span class="article-category">Global Trade</span>
+                        <h3>New Trade Agreement Opens Asian Markets to US Companies</h3>
+                        <p>Historic deal eliminates tariffs on thousands of products, creating opportunities for American exporters across multiple sectors.</p>
+                        <div class="article-meta">
+                            <span class="author">Robert Kim</span>
+                            <span>December 28, 2024</span>
+                            <span>7 min read</span>
+                        </div>
+                    </div>
+                </article>
+            </div>
+
+            <!-- Sidebar -->
+            <aside class="sidebar">
+                <!-- Trending Stocks -->
+                <div class="sidebar-widget">
+                    <h4 class="widget-title">📈 Trending Stocks</h4>
+                    <div class="stock-list">
+                        <div class="stock-item">
+                            <div class="stock-info">
+                                <span class="stock-symbol">NVDA</span>
+                                <span class="stock-name">NVIDIA Corp</span>
+                            </div>
+                            <div class="stock-data">
+                                <div class="stock-price">$495.22</div>
+                                <div class="stock-change up">+3.42%</div>
+                            </div>
+                        </div>
+                        <div class="stock-item">
+                            <div class="stock-info">
+                                <span class="stock-symbol">AMZN</span>
+                                <span class="stock-name">Amazon.com</span>
+                            </div>
+                            <div class="stock-data">
+                                <div class="stock-price">$178.25</div>
+                                <div class="stock-change up">+2.15%</div>
+                            </div>
+                        </div>
+                        <div class="stock-item">
+                            <div class="stock-info">
+                                <span class="stock-symbol">TSLA</span>
+                                <span class="stock-name">Tesla Inc</span>
+                            </div>
+                            <div class="stock-data">
+                                <div class="stock-price">$248.48</div>
+                                <div class="stock-change down">-1.78%</div>
+                            </div>
+                        </div>
+                        <div class="stock-item">
+                            <div class="stock-info">
+                                <span class="stock-symbol">META</span>
+                                <span class="stock-name">Meta Platforms</span>
+                            </div>
+                            <div class="stock-data">
+                                <div class="stock-price">$505.02</div>
+                                <div class="stock-change up">+0.95%</div>
+                            </div>
+                        </div>
+                        <div class="stock-item">
+                            <div class="stock-info">
+                                <span class="stock-symbol">AAPL</span>
+                                <span class="stock-name">Apple Inc</span>
+                            </div>
+                            <div class="stock-data">
+                                <div class="stock-price">$189.84</div>
+                                <div class="stock-change up">+1.23%</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Quick Stats -->
+                <div class="sidebar-widget">
+                    <h4 class="widget-title">📊 Market Stats</h4>
+                    <div class="quick-stats">
+                        <div class="stat-box">
+                            <div class="stat-value">68%</div>
+                            <div class="stat-label">Stocks Up</div>
+                        </div>
+                        <div class="stat-box">
+                            <div class="stat-value">4.2B</div>
+                            <div class="stat-label">Volume</div>
+                        </div>
+                        <div class="stat-box">
+                            <div class="stat-value">2,847</div>
+                            <div class="stat-label">Advancers</div>
+                        </div>
+                        <div class="stat-box">
+                            <div class="stat-value">1,298</div>
+                            <div class="stat-label">Decliners</div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Newsletter -->
+                <div class="sidebar-widget newsletter-widget">
+                    <h4 class="widget-title">📧 Market Brief</h4>
+                    <p>Get daily market insights and business news delivered to your inbox every morning.</p>
+                    <form class="newsletter-form" onsubmit="handleNewsletterSubmit(event)">
+                        <input type="email" placeholder="Enter your email" required>
+                        <button type="submit">Subscribe Free</button>
+                    </form>
+                </div>
+
+                <!-- CEO Spotlight -->
+                <div class="sidebar-widget">
+                    <h4 class="widget-title">👔 CEO Spotlight</h4>
+                    <div class="ceo-list">
+                        <div class="ceo-item">
+                            <img src="https://images.unsplash.com/photo-1560250097-0b93528c311a?w=100&h=100&fit=crop" alt="CEO" class="ceo-avatar">
+                            <div class="ceo-info">
+                                <h4>Tim Cook</h4>
+                                <p>Apple Inc.</p>
+                            </div>
+                        </div>
+                        <div class="ceo-item">
+                            <img src="https://images.unsplash.com/photo-1519085360753-af0119f7cbe7?w=100&h=100&fit=crop" alt="CEO" class="ceo-avatar">
+                            <div class="ceo-info">
+                                <h4>Satya Nadella</h4>
+                                <p>Microsoft</p>
+                            </div>
+                        </div>
+                        <div class="ceo-item">
+                            <img src="https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?w=100&h=100&fit=crop" alt="CEO" class="ceo-avatar">
+                            <div class="ceo-info">
+                                <h4>Andy Jassy</h4>
+                                <p>Amazon</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </aside>
+        </div>
+    </main>
+
+    <!-- Footer -->
+    <footer class="footer">
+        <div class="footer-content">
+            <div class="footer-section">
+                <h4>Markets</h4>
+                <ul>
+                    <li><a href="#">Stocks</a></li>
+                    <li><a href="#">Bonds</a></li>
+                    <li><a href="#">Commodities</a></li>
+                    <li><a href="#">Currencies</a></li>
+                    <li><a href="#">Crypto</a></li>
+                </ul>
+            </div>
+            <div class="footer-section">
+                <h4>Industries</h4>
+                <ul>
+                    <li><a href="#">Technology</a></li>
+                    <li><a href="#">Healthcare</a></li>
+                    <li><a href="#">Finance</a></li>
+                    <li><a href="#">Energy</a></li>
+                    <li><a href="#">Real Estate</a></li>
+                </ul>
+            </div>
+            <div class="footer-section">
+                <h4>Company</h4>
+                <ul>
+                    <li><a href="#">About Us</a></li>
+                    <li><a href="#">Careers</a></li>
+                    <li><a href="#">Contact</a></li>
+                    <li><a href="#">Advertise</a></li>
+                    <li><a href="#">Press</a></li>
+                </ul>
+            </div>
+            <div class="footer-section">
+                <h4>Legal</h4>
+                <ul>
+                    <li><a href="#">Terms of Service</a></li>
+                    <li><a href="#">Privacy Policy</a></li>
+                    <li><a href="#">Cookie Policy</a></li>
+                    <li><a href="#">Disclaimer</a></li>
+                </ul>
+            </div>
+        </div>
+        <div class="footer-bottom">
+            <p>&copy; 2024 BusinessDaily. All rights reserved. Market data delayed by at least 15 minutes.</p>
+        </div>
+    </footer>
+
+    <script>
+        // Set current date
+        document.getElementById('currentDate').textContent = new Date().toLocaleDateString('en-US', {
+            weekday: 'long',
+            year: 'numeric',
+            month: 'long',
+            day: 'numeric'
+        });
+
+        // Duplicate ticker content for seamless scroll
+        const tickerWrapper = document.getElementById('tickerWrapper');
+        tickerWrapper.innerHTML += tickerWrapper.innerHTML;
+
+        // Newsletter form handler
+        function handleNewsletterSubmit(e) {
+            e.preventDefault();
+            const email = e.target.querySelector('input').value;
+            alert(`Thank you for subscribing with: ${email}\nYou'll receive the Market Brief daily.`);
+            e.target.reset();
+        }
+
+        // Simulate live stock updates
+        function updateStockPrices() {
+            const stockItems = document.querySelectorAll('.stock-item');
+            stockItems.forEach(item => {
+                const priceEl = item.querySelector('.stock-price');
+                const changeEl = item.querySelector('.stock-change');
+                
+                const currentPrice = parseFloat(priceEl.textContent.replace('$', ''));
+                const change = (Math.random() - 0.5) * 2;
+                const newPrice = (currentPrice + change).toFixed(2);
+                const percentChange = ((change / currentPrice) * 100).toFixed(2);
+                
+                priceEl.textContent = `$${newPrice}`;
+                changeEl.textContent = `${change >= 0 ? '+' : ''}${percentChange}%`;
+                changeEl.className = `stock-change ${change >= 0 ? 'up' : 'down'}`;
+            });
+        }
+
+        // Update prices every 5 seconds
+        setInterval(updateStockPrices, 5000);
+
+        // Add click animations to cards
+        document.querySelectorAll('.article-card, .hero-card, .stock-item').forEach(card => {
+            card.addEventListener('click', function() {
+                this.style.transform = 'scale(0.98)';
+                setTimeout(() => {
+                    this.style.transform = '';
+                }, 150);
+            });
+        });
+    </script>
+</body>
+</html>

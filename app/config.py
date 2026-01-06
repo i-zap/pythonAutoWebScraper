@@ -21,9 +21,32 @@ class Config:
         'Culture': 'https://www.bbc.com/culture'
     }
     
-    MEDIASTACK_SECTIONS = ['Technology', 'Business', 'World News']
-    
-    # API Keys (Users should set these in environment variables)
+    # NewsData.io Categories
+    # Mapping 'category' param for the API
+    NEWSDATA_CATEGORIES = {
+        'Latest': 'top', 
+        'World': 'world',
+        'Business': 'business',
+        'Technology': 'technology',
+        'Crypto': 'technology', # Reuse tech for crypto if specific category unavailable, or use query
+        'Archives': 'top'
+    }
+
+    # API Keys
     GEMINI_API_KEY = os.environ.get('GEMINI_API_KEY')
     OPENAI_API_KEY = os.environ.get('OPENAI_API_KEY')
-    MEDIASTACK_API_KEY = os.environ.get('MEDIASTACK_API_KEY')
+    NEWSDATA_API_KEY = os.environ.get('NEWSDATA_API_KEY')
+    
+    # MongoDB Config
+    MONGO_URI = os.environ.get('MONGO_URI')
+    
+    # Newsletter Keys
+    ABSTRACT_API_KEY = os.environ.get('ABSTRACT_API_KEY')
+    
+    # Universal SMTP Settings
+    MAIL_SERVER = os.environ.get('MAIL_SERVER')
+    MAIL_PORT = int(os.environ.get('MAIL_PORT') or 587)
+    MAIL_USE_TLS = os.environ.get('MAIL_USE_TLS') is not None
+    MAIL_USERNAME = os.environ.get('MAIL_USERNAME')
+    MAIL_PASSWORD = os.environ.get('MAIL_PASSWORD')
+    ADMIN_EMAIL = os.environ.get('ADMIN_EMAIL')
