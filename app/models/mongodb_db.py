@@ -12,7 +12,14 @@ def get_db():
             
             # Fix for Render/MongoDB Atlas SSL handshake errors
             import ssl
-            client = MongoClient(uri, tlsAllowInvalidCertificates=True)
+            import certifi
+            
+            # Try using certifi first (best practice)
+            try:
+                client = MongoClient(uri, tlsCAFile=certifi.where())
+            except:
+                # Fallback to skipping verification if certifi fails
+                client = MongoClient(uri, tls=True, tlsAllowInvalidCertificates=True)
             
             db_name = uri.split('/')[-1].split('?')[0] or 'scrapespeak'
             g.db = client[db_name]
@@ -25,7 +32,11 @@ def get_db():
              raise ValueError("No MONGO_URI found in environment variables")
         
         # Fix for Render/MongoDB Atlas SSL handshake errors
-        client = MongoClient(uri, tlsAllowInvalidCertificates=True)
+        import certifi
+        try:
+            client = MongoClient(uri, tlsCAFile=certifi.where())
+        except:
+            client = MongoClient(uri, tls=True, tlsAllowInvalidCertificates=True)
         
         db_name = uri.split('/')[-1].split('?')[0] or 'scrapespeak'
         return client[db_name]
