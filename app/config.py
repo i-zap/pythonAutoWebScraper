@@ -37,8 +37,10 @@ class Config:
     OPENAI_API_KEY = os.environ.get('OPENAI_API_KEY')
     NEWSDATA_API_KEY = os.environ.get('NEWSDATA_API_KEY')
     
-    # MongoDB Config
-    MONGO_URI = os.environ.get('MONGO_URI')
+    # Database Config (PostgreSQL)
+    # Default to the provided Supabase URL if not in env (for testing) but prefer env
+    SQLALCHEMY_DATABASE_URI = os.environ.get('DATABASE_URL') or "postgresql://postgres:Cw_qpM&2h/4-XQn@db.ombitbvsvbblgphzefay.supabase.co:5432/postgres"
+    SQLALCHEMY_TRACK_MODIFICATIONS = False
     
     # Newsletter Keys
     ABSTRACT_API_KEY = os.environ.get('ABSTRACT_API_KEY')

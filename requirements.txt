@@ -1,7 +1,5 @@
 flask
 gunicorn
-pymongo
-dnspython
 requests
 beautifulsoup4
 python-dotenv
@@ -9,3 +7,5 @@ google-generativeai
 python-dateutil
 gTTS
 certifi
+Flask-SQLAlchemy
+psycopg2-binary

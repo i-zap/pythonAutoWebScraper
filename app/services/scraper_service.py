@@ -1,7 +1,8 @@
 import requests
 from bs4 import BeautifulSoup
 from urllib.parse import urljoin
-from app.models.mongodb_db import get_db
+from app.database import db
+from app.models.sql_models import Article
 from flask import current_app #type: ignore
 from datetime import datetime
 
@@ -20,7 +21,6 @@ class ScraperService:
 
     @staticmethod
     def scrape_section(section_name, section_url):
-        db = get_db()
         try:
             response = requests.get(section_url, timeout=10)
             soup = BeautifulSoup(response.content, 'html.parser')
@@ -46,7 +46,7 @@ class ScraperService:
                         continue
                         
                     # Check if already in DB
-                    existing = db.articles.find_one({'url': full_url})
+                    existing = Article.query.filter_by(url=full_url).first()
                     
                     # Deep scrape content
                     full_content = ScraperService.scrape_article_content(full_url)
@@ -55,43 +55,41 @@ class ScraperService:
                         continue
 
                     if not existing:
-                        article_doc = {
-                            'headline': headline_text,
-                            'url': full_url,
-                            'section': section_name,
-                            'full_text': full_content,
-                            'daily_index': scraped_count + 1,
-                            'image_url': None, 
-                            'source': 'BBC',
-                            'published_date': datetime.utcnow(),
-                            'is_read': False
-                        }
-                        db.articles.insert_one(article_doc)
+                        new_article = Article(
+                            headline=headline_text,
+                            url=full_url,
+                            section=section_name,
+                            full_text=full_content,
+                            daily_index=scraped_count + 1,
+                            image_url=None, 
+                            source='BBC',
+                            published_date=datetime.utcnow(),
+                            is_read=False
+                        )
+                        db.session.add(new_article)
+                        db.session.commit()
                         scraped_count += 1
                         headlines_found.append(headline_text)
                         print(f" Saved: {headline_text[:50]}...")
                     else:
                         # Smart Update: Only update if content changed
-                        if existing.get('full_text') != full_content or existing.get('headline') != headline_text:
-                            db.articles.update_one(
-                                {'_id': existing['_id']},
-                                {'$set': {
-                                    'full_text': full_content,
-                                    'headline': headline_text,
-                                    'last_updated': datetime.utcnow()
-                                }}
-                            )
+                        if existing.full_text != full_content or existing.headline != headline_text:
+                            existing.full_text = full_content
+                            existing.headline = headline_text
+                            existing.last_updated = datetime.utcnow()
+                            db.session.commit()
                             print(f" Updated: {headline_text[:50]}...")
                         
-                        headlines_found.append(existing['headline'])
+                        headlines_found.append(existing.headline)
                         scraped_count += 1 # Count towards the 5 limit even if updated
                         
-                if scraped_count >= 5: # Limit to 5 new stories per section to avoid API rate limits
+                if scraped_count >= 5: # Limit to 5 new stories per section
                     break
                     
             return headlines_found
         except Exception as e:
             print(f"Error scraping {section_name}: {e}")
+            db.session.rollback()
             return []
 
     @staticmethod

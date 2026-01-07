@@ -1,5 +1,6 @@
 import requests
-from app.models.mongodb_db import get_db
+from app.database import db
+from app.models.sql_models import Article
 from datetime import datetime, timedelta
 
 class NewsDataService:
@@ -8,10 +9,9 @@ class NewsDataService:
     @staticmethod
     def fetch_news(category='top'):
         """
-        Fetches news from NewsData.io and Smart-Updates MongoDB.
+        Fetches news from NewsData.io and Smart-Updates SQL.
         """
         from flask import current_app
-        db = get_db()
         api_key = current_app.config.get('NEWSDATA_API_KEY')
         
         if not api_key:
@@ -44,8 +44,8 @@ class NewsDataService:
                 if not url: 
                     continue
 
-                # 1. Smart Check: Get only the fields we need to compare (saves bandwidth)
-                existing = db.articles.find_one({'url': url}, {'headline': 1, 'image_url': 1, 'summary': 1})
+                # 1. Smart Check
+                existing = Article.query.filter_by(url=url).first()
                 
                 new_headline = item.get('title')
                 new_image = item.get('image_url')
@@ -56,49 +56,47 @@ class NewsDataService:
                 author_list = item.get('creator')
                 author = author_list[0] if author_list and isinstance(author_list, list) else 'Unknown'
                 section_name = category.capitalize() if category != 'top' else 'Home'
+                # Truncate to fit column size if needed
+                if author and len(author) > 200: author = author[:200]
 
                 if existing:
-                    # 2. Update ONLY if something changed (Headline, Image, or Summary)
-                    # We check existing values against new values to avoid unnecessary writes
+                    # 2. Update ONLY if something changed
                     needs_update = False
-                    update_fields = {}
 
-                    if existing.get('headline') != new_headline:
-                        update_fields['headline'] = new_headline
+                    if existing.headline != new_headline:
+                        existing.headline = new_headline
                         needs_update = True
                     
-                    if existing.get('image_url') != new_image and new_image:
-                        update_fields['image_url'] = new_image
+                    if existing.image_url != new_image and new_image:
+                        existing.image_url = new_image
                         needs_update = True
                         
-                    if existing.get('summary') != new_summary and new_summary:
-                        update_fields['summary'] = new_summary
-                        update_fields['full_text'] = new_full_text
+                    if existing.summary != new_summary and new_summary:
+                        existing.summary = new_summary
+                        existing.full_text = new_full_text
                         needs_update = True
 
                     if needs_update:
-                        # Add metadata for the update
-                        update_fields['last_updated'] = datetime.utcnow()
-                        
-                        db.articles.update_one({'_id': existing['_id']}, {'$set': update_fields})
+                        existing.last_updated = datetime.utcnow()
+                        db.session.commit()
                         print(f"Updated: {new_headline[:30]}...")
                         ops_count += 1
                 else:
                     # 3. Insert New Article
-                    article_doc = {
-                        'headline': new_headline,
-                        'url': url,
-                        'section': section_name,
-                        'full_text': new_full_text,
-                        'summary': new_summary,
-                        'image_url': new_image,
-                        'source': 'NewsData',
-                        'published_date': datetime.utcnow(),
-                        'author': author,
-                        'is_read': False,
-                        'created_at': datetime.utcnow()
-                    }
-                    db.articles.insert_one(article_doc)
+                    new_article = Article(
+                        headline=new_headline,
+                        url=url,
+                        section=section_name,
+                        full_text=new_full_text,
+                        summary=new_summary,
+                        image_url=new_image,
+                        source='NewsData',
+                        published_date=datetime.utcnow(),
+                        author=author,
+                        is_read=False
+                    )
+                    db.session.add(new_article)
+                    db.session.commit()
                     print(f"Saved: {new_headline[:30]}...")
                     ops_count += 1
             
@@ -107,18 +105,23 @@ class NewsDataService:
             
         except Exception as e:
             print(f"Error fetching NewsData: {e}")
+            db.session.rollback()
             return []
 
     @staticmethod
     def cleanup_old_articles(days=30):
         """
-        Deletes articles older than 'days' to save MongoDB Free Tier space.
+        Deletes articles older than 'days' to save space.
         """
-        db = get_db()
-        cutoff = datetime.utcnow() - timedelta(days=days)
-        result = db.articles.delete_many({'published_date': {'$lt': cutoff}})
-        if result.deleted_count > 0:
-            print(f"Cleanup: Deleted {result.deleted_count} articles older than {days} days.")
+        try:
+            cutoff = datetime.utcnow() - timedelta(days=days)
+            deleted_count = Article.query.filter(Article.published_date < cutoff).delete()
+            db.session.commit()
+            if deleted_count > 0:
+                print(f"Cleanup: Deleted {deleted_count} articles older than {days} days.")
+        except Exception as e:
+            print(f"Cleanup Error: {e}")
+            db.session.rollback()
 
     @staticmethod
     def fetch_all_categories():
@@ -126,5 +129,4 @@ class NewsDataService:
         for cat in categories:
             NewsDataService.fetch_news(cat)
         
-        # Auto-cleanup after fetch to keep DB healthy
-        NewsDataService.cleanup_old_articles(days=14) # Aggressive cleanup (14 days) for free tier
+        NewsDataService.cleanup_old_articles(days=14)

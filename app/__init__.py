@@ -8,9 +8,9 @@ def create_app():
     app = Flask(__name__)
     app.config.from_object(Config)
 
-    # Initialize MongoDB teardown
-    from .models.mongodb_db import close_db
-    app.teardown_appcontext(close_db)
+    # Initialize Database (SQLAlchemy)
+    from .database import init_db
+    init_db(app)
     
     # Register Blueprints
     with app.app_context():
