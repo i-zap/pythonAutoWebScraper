@@ -16,7 +16,7 @@ def index():
     for section in sections:
         # SQL: query.filter_by(...).order_by(...).limit(10)
         articles = Article.query.filter_by(section=section, source='BBC')\
-            .order_by(Article.published_date.desc())
+            .order_by(Article.published_date.desc())\
             .limit(10).all()
         articles_by_section[section] = articles
             
@@ -51,7 +51,7 @@ def section_page(section_name):
     db_section_name = section_name.capitalize()
     
     articles = Article.query.filter_by(section=db_section_name, source='NewsData')\
-        .order_by(Article.published_date.desc())
+        .order_by(Article.published_date.desc())\
         .limit(20).all()
         
     return render_template('newsdata_section.html', section_name=db_section_name, articles=articles)
@@ -59,7 +59,7 @@ def section_page(section_name):
 @main_bp.route('/crypto')
 def crypto_page():
     articles = Article.query.filter_by(section='Crypto', source='NewsData')\
-        .order_by(Article.published_date.desc())
+        .order_by(Article.published_date.desc())\
         .limit(15).all()
         
     return render_template('section.html', section_name='Crypto', articles=articles)

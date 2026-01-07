@@ -33,7 +33,7 @@ def run_daily_update():
             if section_name in app.config['BBC_SECTIONS']:
                 # Get latest 5 headlines
                 latest_articles = Article.query.filter_by(section=section_name, source='BBC')\
-                    .order_by(Article.published_date.desc())
+                    .order_by(Article.published_date.desc())\
                     .limit(5).all()
                 
                 if latest_articles:

@@ -25,8 +25,8 @@ class SummarizerService:
 
         try:
             genai.configure(api_key=api_key)
-            # Switch to 'gemini-pro' as it is the stable standard model
-            model = genai.GenerativeModel('gemini-pro')
+            # Switch to 'gemini-1.5-flash' for better availability and speed
+            model = genai.GenerativeModel('gemini-1.5-flash')
             
             prompt = f"""
             You are 'ScrapeSpeak Agentic AI', a professional news anchor.
@@ -68,7 +68,7 @@ class SummarizerService:
         for section in sections:
             # Get top 5 latest articles for this section
             latest_articles = Article.query.filter_by(section=section, source='BBC')\
-                .order_by(Article.published_date.desc())
+                .order_by(Article.published_date.desc())\
                 .limit(5).all()
             
             for article in latest_articles:
