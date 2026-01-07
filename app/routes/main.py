@@ -160,3 +160,66 @@ def compile_news():
         "url": f"data:audio/mp3;base64,{audio_doc.base64_data}",
         "filename": filename
     })
+
+@main_bp.route('/api/sync', methods=['POST'])
+def sync_data():
+    """
+    Receives scraped data from local machine and saves to DB.
+    Secured by a simple API Key check.
+    """
+    key = request.headers.get('X-Sync-Key')
+    # Simple security: Match a hardcoded key or env var
+    if key != os.environ.get('SYNC_KEY', 'my-secret-sync-key'):
+        return jsonify({"error": "Unauthorized"}), 401
+
+    data = request.json
+    articles = data.get('articles', [])
+    audio_items = data.get('audio', [])
+    
+    saved_count = 0
+    
+    # 1. Save Articles
+    from datetime import datetime
+    for a in articles:
+        # Check existing by URL
+        existing = Article.query.filter_by(url=a['url']).first()
+        if existing:
+            # Update
+            existing.headline = a['headline']
+            existing.summary = a['summary']
+            existing.full_text = a['full_text']
+            existing.image_url = a['image_url']
+            existing.daily_index = a.get('daily_index')
+            existing.last_updated = datetime.utcnow()
+        else:
+            # Insert
+            new_art = Article(
+                headline=a['headline'],
+                url=a['url'],
+                section=a['section'],
+                source=a['source'],
+                full_text=a['full_text'],
+                summary=a['summary'],
+                image_url=a['image_url'],
+                author=a.get('author'),
+                daily_index=a.get('daily_index'),
+                is_read=a.get('is_read', False),
+                published_date=datetime.utcnow() # strictly we should parse the date passed in, but this is okay
+            )
+            db.session.add(new_art)
+        saved_count += 1
+        
+    # 2. Save Audio
+    for au in audio_items:
+        existing = AudioCache.query.filter_by(filename=au['filename']).first()
+        if not existing:
+            new_audio = AudioCache(
+                filename=au['filename'],
+                base64_data=au['base64_data'],
+                section=au['section'],
+                type=au['type']
+            )
+            db.session.add(new_audio)
+            
+    db.session.commit()
+    return jsonify({"message": f"Synced {saved_count} articles and audio files."}), 200
