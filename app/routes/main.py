@@ -12,9 +12,15 @@ def index():
     db = get_db()
     sections = current_app.config['BBC_SECTIONS'].keys()
     articles_by_section = {}
+    
+    # Projection to exclude full_text for list view
+    projection = {'full_text': 0}
+    
     for section in sections:
-        articles_by_section[section] = list(db.articles.find({'section': section, 'source': 'BBC'})
-                                           .sort('published_date', -1).limit(10))
+        articles_by_section[section] = list(db.articles.find(
+            {'section': section, 'source': 'BBC'},
+            projection
+        ).sort('published_date', -1).limit(10))
             
     return render_template('index.html', sections=sections, articles=articles_by_section)
 
@@ -23,8 +29,10 @@ def mediastack_page():
     # Now serving NewsData content with 'The Daily Chronicle' layout
     db = get_db()
     query = request.args.get('q')
-    sections = ['Latest News', 'World News', 'Business', 'Technology']
+    sections = ['Home', 'Business', 'Technology', 'Sports']
     articles_by_section = {}
+    
+    projection = {'full_text': 0}
     
     for section in sections:
         filter_query = {'section': section, 'source': 'NewsData'}
@@ -37,20 +45,28 @@ def mediastack_page():
                 {'summary': {'$regex': regex}}
             ]
             
-        # Fetch 10 to split into Main (4) + Archive (6)
-        results = list(db.articles.find(filter_query).sort('published_date', -1).limit(10))
+        # Fetch 12 to ensure enough for Hero (1) + Secondary (2) + Grid (9)
+        results = list(db.articles.find(filter_query, projection).sort('published_date', -1).limit(12))
         if results:
             articles_by_section[section] = results
             
-    return render_template('mediastack.html', articles_by_section=articles_by_section, sections=sections)
+    return render_template('newsdata_home.html', articles_by_section=articles_by_section, sections=sections)
 
 @main_bp.route('/news/<path:section_name>')
 def section_page(section_name):
     db = get_db()
-    articles = list(db.articles.find({'section': section_name, 'source': 'NewsData'})
-                    .sort('published_date', -1).limit(15))
+    # Case insensitive match for section name in DB if needed, but usually exact match is better
+    # Capitalize first letter to match DB convention
+    db_section_name = section_name.capitalize()
+    
+    projection = {'full_text': 0}
+    
+    articles = list(db.articles.find(
+        {'section': db_section_name, 'source': 'NewsData'},
+        projection
+    ).sort('published_date', -1).limit(20))
         
-    return render_template('section.html', section_name=section_name, articles=articles)
+    return render_template('newsdata_section.html', section_name=db_section_name, articles=articles)
 
 @main_bp.route('/crypto')
 def crypto_page():

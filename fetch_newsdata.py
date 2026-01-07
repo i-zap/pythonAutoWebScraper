@@ -8,9 +8,9 @@ def run_newsdata_update():
         print(f"--- Starting NewsData Update: {datetime.now()} ---")
         
         # Fetch NewsData News
-        # Categories mapping to 'Latest News', 'World News', 'Business', 'Technology', 'Crypto'
+        # Categories: 'top' (Home), 'business', 'technology', 'sports'
         print("--- Fetching NewsData ---")
-        NewsDataService.fetch_news(categories=['top', 'world', 'business', 'technology', 'crypto'])
+        NewsDataService.fetch_all_categories()
         
         print("--- NewsData Update Complete ---")
 

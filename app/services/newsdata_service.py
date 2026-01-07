@@ -1,106 +1,77 @@
 import requests
-from flask import current_app
 from app.models.mongodb_db import get_db
+from flask import current_app
 from datetime import datetime
-import dateutil.parser
-import time
 
 class NewsDataService:
-    BASE_URL = "https://newsdata.io/api/1/news"
+    BASE_URL = "https://newsdata.io/api/1/latest"
+    # Using the key provided in the chat
+    API_KEY = "pub_76b6d85e4a0e4b9f85ce2e400892810f" 
     
     @staticmethod
-    def fetch_news(categories=['top', 'world', 'business', 'technology', 'crypto']):
-        api_key = current_app.config.get('NEWSDATA_API_KEY')
-        if not api_key:
-            print("NewsData API Key not found.")
-            return
-
-        for category in categories:
-            print(f"Fetching NewsData category: {category}")
+    def fetch_news(category='top'):
+        """
+        Fetches news from NewsData.io and stores in MongoDB.
+        category: 'business', 'technology', 'sports', 'top'
+        """
+        db = get_db()
+        
+        # Map 'top' to no category param (or specific one if needed)
+        params = {
+            'apikey': NewsDataService.API_KEY,
+            'language': 'en',
+            'country': 'us,gb,in' # Broaden scope to ensure results
+        }
+        
+        if category != 'top':
+            params['category'] = category
             
-            # Default params
-            params = {
-                'apikey': api_key,
-                'language': 'en',
-                'image': 1,
-                'size': 10 
-            }
+        try:
+            print(f"Fetching NewsData for category: {category}...")
+            response = requests.get(NewsDataService.BASE_URL, params=params, timeout=20)
+            data = response.json()
             
-            section_name = category.capitalize()
-
-            if category == 'top':
-                section_name = 'Latest News'
-                params['category'] = 'top'
-            elif category == 'world':
-                section_name = 'World News'
-                params['category'] = 'world'
-            elif category == 'business':
-                section_name = 'Business'
-                params['category'] = 'business'
-            elif category == 'technology':
-                section_name = 'Technology'
-                params['category'] = 'technology'
-            elif category == 'crypto':
-                section_name = 'Crypto'
-                params['q'] = 'crypto' 
-                if 'category' in params: del params['category'] # Ensure category is removed for query search
-            
-            try:
-                response = requests.get(NewsDataService.BASE_URL, params=params, timeout=20)
-                data = response.json()
+            if data.get('status') != 'success':
+                print(f"NewsData API Error: {data.get('results')}")
+                return []
                 
-                if data.get('status') == 'success':
-                    results = data.get('results', [])
-                    NewsDataService.process_articles(results, section_name)
-                    print(f"Saved {len(results)} articles for {section_name}")
-                else:
-                    print(f"Error fetching {category}: {data}")
-                    
-            except Exception as e:
-                print(f"Exception fetching {category}: {e}")
+            articles = data.get('results', [])
+            saved_count = 0
             
-            # Rate limit protection (Free tier 200/day)
-            time.sleep(2)
+            for item in articles:
+                # Deduplication check
+                if db.articles.find_one({'url': item.get('link')}):
+                    continue
+                    
+                # We need images for this UI
+                image_url = item.get('image_url')
+                
+                # Create article document
+                article_doc = {
+                    'headline': item.get('title'),
+                    'url': item.get('link'),
+                    'section': category.capitalize() if category != 'top' else 'Home',
+                    'full_text': item.get('content') or item.get('description'),
+                    'summary': item.get('description'),
+                    'image_url': image_url,
+                    'source': 'NewsData',
+                    'published_date': datetime.utcnow(), # Or parse item['pubDate']
+                    'author': item.get('creator', ['Unknown'])[0] if item.get('creator') else 'Unknown',
+                    'is_read': False
+                }
+                
+                db.articles.insert_one(article_doc)
+                saved_count += 1
+                
+            print(f"NewsData: Saved {saved_count} new articles for {category}.")
+            return articles
+            
+        except Exception as e:
+            print(f"Error fetching NewsData: {e}")
+            return []
 
     @staticmethod
-    def process_articles(articles_data, section_name):
-        db = get_db()
-        for item in articles_data:
-            url = item.get('link')
-            title = item.get('title')
-            
-            if not url or not title:
-                continue
-                
-            # Check if exists
-            existing = db.articles.find_one({'headline': title, 'source': 'NewsData'})
-            if existing:
-                continue
-                
-            # Parse date
-            published_at = datetime.utcnow()
-            if item.get('pubDate'):
-                try:
-                    published_at = dateutil.parser.parse(item.get('pubDate'))
-                    if published_at.tzinfo:
-                         published_at = published_at.replace(tzinfo=None)
-                except:
-                    pass
-
-            description = item.get('description') or item.get('content') or "No summary available."
-            image_url = item.get('image_url')
-
-            article_doc = {
-                'headline': title,
-                'url': url,
-                'section': section_name,
-                'full_text': description, 
-                'summary': description,
-                'image_url': image_url,
-                'source': 'NewsData',
-                'published_date': published_at,
-                'daily_index': 0,
-                'is_read': False
-            }
-            
-            db.articles.insert_one(article_doc)
+    def fetch_all_categories():
+        categories = ['business', 'technology', 'sports', 'top']
+        for cat in categories:
+            NewsDataService.fetch_news(cat)

@@ -1,0 +1,1949 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="The Daily Chronicle - Your trusted source for breaking news, politics, business, technology, and more.">
+    <title>The Daily Chronicle | Breaking News & World Headlines</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;600;700;900&family=Source+Sans+3:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        /* ============================================
+           CSS RESET & BASE STYLES
+        ============================================ */
+        *, *::before, *::after {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        :root {
+            --color-ink: #1a1a1a;
+            --color-ink-light: #4a4a4a;
+            --color-ink-muted: #767676;
+            --color-paper: #fdfcfa;
+            --color-paper-warm: #f7f5f0;
+            --color-paper-dark: #eae6de;
+            --color-accent: #c41e3a;
+            --color-accent-dark: #9a1830;
+            --color-gold: #d4a855;
+            --color-border: #d4d0c8;
+            --color-border-light: #e8e4dc;
+            
+            --font-display: 'Playfair Display', Georgia, 'Times New Roman', serif;
+            --font-body: 'Source Sans 3', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+            
+            --shadow-subtle: 0 1px 3px rgba(0,0,0,0.08);
+            --shadow-card: 0 4px 20px rgba(0,0,0,0.08);
+            --shadow-elevated: 0 10px 40px rgba(0,0,0,0.12);
+            
+            --transition-fast: 150ms ease;
+            --transition-base: 250ms ease;
+            --transition-slow: 400ms cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        html {
+            font-size: 16px;
+            scroll-behavior: smooth;
+        }
+
+        body {
+            font-family: var(--font-body);
+            background-color: var(--color-paper);
+            color: var(--color-ink);
+            line-height: 1.6;
+            -webkit-font-smoothing: antialiased;
+            -moz-osx-font-smoothing: grayscale;
+        }
+
+        a {
+            color: inherit;
+            text-decoration: none;
+            transition: color var(--transition-fast);
+        }
+
+        a:hover {
+            color: var(--color-accent);
+        }
+
+        img {
+            max-width: 100%;
+            height: auto;
+            display: block;
+        }
+
+        ul, ol {
+            list-style: none;
+        }
+
+        button {
+            font-family: inherit;
+            cursor: pointer;
+            border: none;
+            background: none;
+        }
+
+        /* ============================================
+           UTILITY CLASSES
+        ============================================ */
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 0 24px;
+        }
+
+        .visually-hidden {
+            position: absolute;
+            width: 1px;
+            height: 1px;
+            padding: 0;
+            margin: -1px;
+            overflow: hidden;
+            clip: rect(0, 0, 0, 0);
+            border: 0;
+        }
+
+        /* ============================================
+           TOP BAR
+        ============================================ */
+        .top-bar {
+            background: var(--color-ink);
+            color: var(--color-paper);
+            padding: 8px 0;
+            font-size: 0.8125rem;
+        }
+
+        .top-bar__inner {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .top-bar__date {
+            font-weight: 500;
+            letter-spacing: 0.02em;
+        }
+
+        .top-bar__links {
+            display: flex;
+            gap: 24px;
+        }
+
+        .top-bar__links a {
+            opacity: 0.8;
+            transition: opacity var(--transition-fast);
+        }
+
+        .top-bar__links a:hover {
+            opacity: 1;
+            color: var(--color-paper);
+        }
+
+        /* ============================================
+           HEADER & BRANDING
+        ============================================ */
+        .header {
+            background: var(--color-paper);
+            border-bottom: 1px solid var(--color-border);
+            position: sticky;
+            top: 0;
+            z-index: 1000;
+        }
+
+        .header__main {
+            padding: 20px 0;
+            text-align: center;
+            border-bottom: 3px double var(--color-border);
+        }
+
+        .logo {
+            font-family: var(--font-display);
+            font-size: clamp(2rem, 5vw, 3.5rem);
+            font-weight: 900;
+            letter-spacing: -0.02em;
+            color: var(--color-ink);
+            display: inline-block;
+        }
+
+        .logo::before,
+        .logo::after {
+            content: '◆';
+            font-size: 0.4em;
+            vertical-align: middle;
+            margin: 0 16px;
+            color: var(--color-accent);
+        }
+
+        .tagline {
+            font-size: 0.875rem;
+            color: var(--color-ink-muted);
+            margin-top: 4px;
+            letter-spacing: 0.15em;
+            text-transform: uppercase;
+        }
+
+        /* ============================================
+           NAVIGATION
+        ============================================ */
+        .nav {
+            background: var(--color-paper);
+            border-bottom: 1px solid var(--color-border);
+        }
+
+        .nav__inner {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .nav__menu {
+            display: flex;
+            gap: 0;
+        }
+
+        .nav__item {
+            position: relative;
+        }
+
+        .nav__link {
+            display: block;
+            padding: 16px 20px;
+            font-size: 0.875rem;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 0.08em;
+            transition: all var(--transition-fast);
+        }
+
+        .nav__link:hover {
+            background: var(--color-paper-warm);
+        }
+
+        .nav__link--active {
+            color: var(--color-accent);
+        }
+
+        .nav__link--active::after {
+            content: '';
+            position: absolute;
+            bottom: 0;
+            left: 20px;
+            right: 20px;
+            height: 3px;
+            background: var(--color-accent);
+        }
+
+        .nav__search {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            padding: 8px 16px;
+            border: 1px solid var(--color-border);
+            border-radius: 4px;
+            background: var(--color-paper-warm);
+            transition: all var(--transition-fast);
+        }
+
+        .nav__search:focus-within {
+            border-color: var(--color-ink);
+            background: var(--color-paper);
+        }
+
+        .nav__search input {
+            border: none;
+            background: none;
+            font-size: 0.875rem;
+            width: 160px;
+            outline: none;
+        }
+
+        .nav__search-icon {
+            width: 16px;
+            height: 16px;
+            stroke: var(--color-ink-muted);
+        }
+
+        /* Mobile Menu Toggle */
+        .nav__toggle {
+            display: none;
+            flex-direction: column;
+            gap: 5px;
+            padding: 10px;
+        }
+
+        .nav__toggle span {
+            width: 24px;
+            height: 2px;
+            background: var(--color-ink);
+            transition: all var(--transition-fast);
+        }
+
+        /* ============================================
+           BREAKING NEWS TICKER
+        ============================================ */
+        .ticker {
+            background: var(--color-accent);
+            color: var(--color-paper);
+            padding: 10px 0;
+            overflow: hidden;
+        }
+
+        .ticker__inner {
+            display: flex;
+            align-items: center;
+            gap: 16px;
+        }
+
+        .ticker__label {
+            background: var(--color-paper);
+            color: var(--color-accent);
+            padding: 4px 12px;
+            font-size: 0.75rem;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.1em;
+            white-space: nowrap;
+            animation: pulse 2s infinite;
+        }
+
+        @keyframes pulse {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.7; }
+        }
+
+        .ticker__content {
+            flex: 1;
+            overflow: hidden;
+            position: relative;
+        }
+
+        .ticker__track {
+            display: flex;
+            gap: 80px;
+            animation: scroll 30s linear infinite;
+        }
+
+        .ticker__item {
+            white-space: nowrap;
+            font-size: 0.875rem;
+            font-weight: 500;
+        }
+
+        .ticker__item::before {
+            content: '●';
+            margin-right: 12px;
+            opacity: 0.6;
+        }
+
+        @keyframes scroll {
+            0% { transform: translateX(0); }
+            100% { transform: translateX(-50%); }
+        }
+
+        /* ============================================
+           MAIN CONTENT AREA
+        ============================================ */
+        .main {
+            padding: 40px 0;
+        }
+
+        .main__grid {
+            display: grid;
+            grid-template-columns: 1fr 340px;
+            gap: 40px;
+        }
+
+        /* ============================================
+           HERO / FEATURED STORY
+        ============================================ */
+        .hero {
+            display: grid;
+            grid-template-columns: 1.5fr 1fr;
+            gap: 24px;
+            margin-bottom: 48px;
+            padding-bottom: 48px;
+            border-bottom: 1px solid var(--color-border);
+        }
+
+        .hero__main {
+            position: relative;
+        }
+
+        .hero__image-wrapper {
+            position: relative;
+            overflow: hidden;
+            border-radius: 4px;
+        }
+
+        .hero__image {
+            width: 100%;
+            height: 400px;
+            object-fit: cover;
+            transition: transform var(--transition-slow);
+        }
+
+        .hero__main:hover .hero__image {
+            transform: scale(1.03);
+        }
+
+        .hero__overlay {
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            right: 0;
+            padding: 32px;
+            background: linear-gradient(transparent, rgba(0,0,0,0.85));
+            color: var(--color-paper);
+        }
+
+        .hero__category {
+            display: inline-block;
+            background: var(--color-accent);
+            padding: 4px 12px;
+            font-size: 0.75rem;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.1em;
+            margin-bottom: 12px;
+        }
+
+        .hero__title {
+            font-family: var(--font-display);
+            font-size: 2rem;
+            font-weight: 700;
+            line-height: 1.2;
+            margin-bottom: 12px;
+        }
+
+        .hero__excerpt {
+            font-size: 1rem;
+            opacity: 0.9;
+            line-height: 1.5;
+        }
+
+        .hero__meta {
+            margin-top: 16px;
+            font-size: 0.8125rem;
+            opacity: 0.7;
+        }
+
+        .hero__sidebar {
+            display: flex;
+            flex-direction: column;
+            gap: 16px;
+        }
+
+        .hero__secondary {
+            position: relative;
+            flex: 1;
+            overflow: hidden;
+            border-radius: 4px;
+        }
+
+        .hero__secondary-image {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            transition: transform var(--transition-slow);
+        }
+
+        .hero__secondary:hover .hero__secondary-image {
+            transform: scale(1.05);
+        }
+
+        .hero__secondary-overlay {
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            right: 0;
+            padding: 20px;
+            background: linear-gradient(transparent, rgba(0,0,0,0.8));
+            color: var(--color-paper);
+        }
+
+        .hero__secondary-title {
+            font-family: var(--font-display);
+            font-size: 1.125rem;
+            font-weight: 600;
+            line-height: 1.3;
+        }
+
+        /* ============================================
+           NEWS SECTIONS
+        ============================================ */
+        .section {
+            margin-bottom: 48px;
+        }
+
+        .section__header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 24px;
+            padding-bottom: 12px;
+            border-bottom: 2px solid var(--color-ink);
+        }
+
+        .section__title {
+            font-family: var(--font-display);
+            font-size: 1.5rem;
+            font-weight: 700;
+        }
+
+        .section__link {
+            font-size: 0.875rem;
+            font-weight: 600;
+            color: var(--color-accent);
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .section__link:hover {
+            text-decoration: underline;
+        }
+
+        /* Article Cards Grid */
+        .articles-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 24px;
+        }
+
+        .article-card {
+            background: var(--color-paper);
+            border-radius: 4px;
+            overflow: hidden;
+            transition: all var(--transition-base);
+        }
+
+        .article-card:hover {
+            transform: translateY(-4px);
+            box-shadow: var(--shadow-card);
+        }
+
+        .article-card__image-wrapper {
+            position: relative;
+            overflow: hidden;
+            aspect-ratio: 16/10;
+        }
+
+        .article-card__image {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            transition: transform var(--transition-slow);
+        }
+
+        .article-card:hover .article-card__image {
+            transform: scale(1.08);
+        }
+
+        .article-card__category {
+            position: absolute;
+            top: 12px;
+            left: 12px;
+            background: var(--color-accent);
+            color: var(--color-paper);
+            padding: 4px 10px;
+            font-size: 0.6875rem;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.08em;
+            border-radius: 2px;
+        }
+
+        .article-card__content {
+            padding: 20px;
+        }
+
+        .article-card__title {
+            font-family: var(--font-display);
+            font-size: 1.125rem;
+            font-weight: 600;
+            line-height: 1.35;
+            margin-bottom: 10px;
+            display: -webkit-box;
+            -webkit-line-clamp: 3;
+            -webkit-box-orient: vertical;
+            overflow: hidden;
+        }
+
+        .article-card__excerpt {
+            font-size: 0.9375rem;
+            color: var(--color-ink-light);
+            line-height: 1.5;
+            margin-bottom: 16px;
+            display: -webkit-box;
+            -webkit-line-clamp: 2;
+            -webkit-box-orient: vertical;
+            overflow: hidden;
+        }
+
+        .article-card__meta {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            font-size: 0.8125rem;
+            color: var(--color-ink-muted);
+        }
+
+        .article-card__author {
+            font-weight: 600;
+        }
+
+        /* Article List Style */
+        .articles-list {
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+        }
+
+        .article-list-item {
+            display: flex;
+            gap: 20px;
+            padding-bottom: 20px;
+            border-bottom: 1px solid var(--color-border-light);
+        }
+
+        .article-list-item:last-child {
+            border-bottom: none;
+            padding-bottom: 0;
+        }
+
+        .article-list-item__image-wrapper {
+            flex-shrink: 0;
+            width: 180px;
+            aspect-ratio: 16/10;
+            overflow: hidden;
+            border-radius: 4px;
+        }
+
+        .article-list-item__image {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            transition: transform var(--transition-slow);
+        }
+
+        .article-list-item:hover .article-list-item__image {
+            transform: scale(1.08);
+        }
+
+        .article-list-item__content {
+            flex: 1;
+        }
+
+        .article-list-item__category {
+            display: inline-block;
+            font-size: 0.6875rem;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.08em;
+            color: var(--color-accent);
+            margin-bottom: 8px;
+        }
+
+        .article-list-item__title {
+            font-family: var(--font-display);
+            font-size: 1.125rem;
+            font-weight: 600;
+            line-height: 1.35;
+            margin-bottom: 8px;
+        }
+
+        .article-list-item__title:hover {
+            color: var(--color-accent);
+        }
+
+        .article-list-item__meta {
+            font-size: 0.8125rem;
+            color: var(--color-ink-muted);
+        }
+
+        /* ============================================
+           SIDEBAR
+        ============================================ */
+        .sidebar {
+            display: flex;
+            flex-direction: column;
+            gap: 32px;
+        }
+
+        .sidebar__widget {
+            background: var(--color-paper-warm);
+            border-radius: 4px;
+            padding: 24px;
+        }
+
+        .sidebar__widget-title {
+            font-family: var(--font-display);
+            font-size: 1.125rem;
+            font-weight: 700;
+            margin-bottom: 20px;
+            padding-bottom: 12px;
+            border-bottom: 2px solid var(--color-ink);
+        }
+
+        /* Trending Widget */
+        .trending-list {
+            counter-reset: trending;
+        }
+
+        .trending-item {
+            counter-increment: trending;
+            padding: 16px 0;
+            border-bottom: 1px solid var(--color-border-light);
+            position: relative;
+            padding-left: 48px;
+        }
+
+        .trending-item:last-child {
+            border-bottom: none;
+            padding-bottom: 0;
+        }
+
+        .trending-item::before {
+            content: counter(trending, decimal-leading-zero);
+            position: absolute;
+            left: 0;
+            top: 16px;
+            font-family: var(--font-display);
+            font-size: 1.5rem;
+            font-weight: 700;
+            color: var(--color-accent);
+            line-height: 1;
+        }
+
+        .trending-item__title {
+            font-size: 0.9375rem;
+            font-weight: 600;
+            line-height: 1.4;
+            margin-bottom: 6px;
+        }
+
+        .trending-item__title:hover {
+            color: var(--color-accent);
+        }
+
+        .trending-item__meta {
+            font-size: 0.75rem;
+            color: var(--color-ink-muted);
+        }
+
+        /* Newsletter Widget */
+        .newsletter {
+            background: var(--color-ink);
+            color: var(--color-paper);
+        }
+
+        .newsletter .sidebar__widget-title {
+            color: var(--color-paper);
+            border-bottom-color: var(--color-paper);
+        }
+
+        .newsletter__text {
+            font-size: 0.9375rem;
+            opacity: 0.9;
+            margin-bottom: 20px;
+            line-height: 1.5;
+        }
+
+        .newsletter__form {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+
+        .newsletter__input {
+            padding: 14px 16px;
+            border: none;
+            border-radius: 4px;
+            font-size: 0.9375rem;
+            background: var(--color-paper);
+        }
+
+        .newsletter__input:focus {
+            outline: 2px solid var(--color-gold);
+            outline-offset: 2px;
+        }
+
+        .newsletter__button {
+            padding: 14px 24px;
+            background: var(--color-accent);
+            color: var(--color-paper);
+            font-size: 0.875rem;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.08em;
+            border-radius: 4px;
+            transition: background var(--transition-fast);
+        }
+
+        .newsletter__button:hover {
+            background: var(--color-accent-dark);
+        }
+
+        /* Social Widget */
+        .social-links {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 12px;
+        }
+
+        .social-link {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            padding: 12px 16px;
+            background: var(--color-paper);
+            border-radius: 4px;
+            font-size: 0.8125rem;
+            font-weight: 600;
+            transition: all var(--transition-fast);
+        }
+
+        .social-link:hover {
+            transform: translateY(-2px);
+            box-shadow: var(--shadow-subtle);
+        }
+
+        .social-link--facebook { color: #1877f2; }
+        .social-link--twitter { color: #1da1f2; }
+        .social-link--youtube { color: #ff0000; }
+        .social-link--instagram { color: #e4405f; }
+
+        .social-link svg {
+            width: 20px;
+            height: 20px;
+            fill: currentColor;
+        }
+
+        /* ============================================
+           OPINION SECTION
+        ============================================ */
+        .opinion-grid {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 24px;
+        }
+
+        .opinion-card {
+            text-align: center;
+            padding: 24px;
+            background: var(--color-paper-warm);
+            border-radius: 4px;
+            transition: all var(--transition-base);
+        }
+
+        .opinion-card:hover {
+            transform: translateY(-4px);
+            box-shadow: var(--shadow-card);
+        }
+
+        .opinion-card__avatar {
+            width: 80px;
+            height: 80px;
+            border-radius: 50%;
+            object-fit: cover;
+            margin: 0 auto 16px;
+            border: 3px solid var(--color-border);
+        }
+
+        .opinion-card__author {
+            font-weight: 700;
+            margin-bottom: 4px;
+        }
+
+        .opinion-card__role {
+            font-size: 0.8125rem;
+            color: var(--color-ink-muted);
+            margin-bottom: 12px;
+        }
+
+        .opinion-card__title {
+            font-family: var(--font-display);
+            font-size: 1rem;
+            font-weight: 600;
+            line-height: 1.4;
+        }
+
+        /* ============================================
+           PHOTO GALLERY
+        ============================================ */
+        .gallery-grid {
+            display: grid;
+            grid-template-columns: repeat(5, 1fr);
+            gap: 8px;
+        }
+
+        .gallery-item {
+            position: relative;
+            aspect-ratio: 1;
+            overflow: hidden;
+            border-radius: 4px;
+            cursor: pointer;
+        }
+
+        .gallery-item img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            transition: transform var(--transition-slow);
+        }
+
+        .gallery-item:hover img {
+            transform: scale(1.1);
+        }
+
+        .gallery-item__overlay {
+            position: absolute;
+            inset: 0;
+            background: rgba(0,0,0,0.5);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            opacity: 0;
+            transition: opacity var(--transition-base);
+        }
+
+        .gallery-item:hover .gallery-item__overlay {
+            opacity: 1;
+        }
+
+        .gallery-item__icon {
+            width: 32px;
+            height: 32px;
+            stroke: var(--color-paper);
+            stroke-width: 2;
+        }
+
+        /* ============================================
+           FOOTER
+        ============================================ */
+        .footer {
+            background: var(--color-ink);
+            color: var(--color-paper);
+            padding-top: 60px;
+        }
+
+        .footer__main {
+            display: grid;
+            grid-template-columns: 2fr repeat(3, 1fr);
+            gap: 48px;
+            padding-bottom: 48px;
+            border-bottom: 1px solid rgba(255,255,255,0.1);
+        }
+
+        .footer__brand {
+            padding-right: 48px;
+        }
+
+        .footer__logo {
+            font-family: var(--font-display);
+            font-size: 2rem;
+            font-weight: 900;
+            margin-bottom: 16px;
+        }
+
+        .footer__description {
+            font-size: 0.9375rem;
+            opacity: 0.8;
+            line-height: 1.6;
+            margin-bottom: 24px;
+        }
+
+        .footer__social {
+            display: flex;
+            gap: 16px;
+        }
+
+        .footer__social-link {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            background: rgba(255,255,255,0.1);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: all var(--transition-fast);
+        }
+
+        .footer__social-link:hover {
+            background: var(--color-accent);
+            transform: translateY(-3px);
+        }
+
+        .footer__social-link svg {
+            width: 18px;
+            height: 18px;
+            fill: var(--color-paper);
+        }
+
+        .footer__column-title {
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.08em;
+            margin-bottom: 20px;
+            font-size: 0.875rem;
+        }
+
+        .footer__links {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+
+        .footer__link {
+            font-size: 0.9375rem;
+            opacity: 0.8;
+            transition: all var(--transition-fast);
+        }
+
+        .footer__link:hover {
+            opacity: 1;
+            color: var(--color-paper);
+            padding-left: 4px;
+        }
+
+        .footer__bottom {
+            padding: 24px 0;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            font-size: 0.8125rem;
+            opacity: 0.7;
+        }
+
+        .footer__legal {
+            display: flex;
+            gap: 24px;
+        }
+
+        .footer__legal a:hover {
+            color: var(--color-paper);
+        }
+
+        /* ============================================
+           BACK TO TOP BUTTON
+        ============================================ */
+        .back-to-top {
+            position: fixed;
+            bottom: 32px;
+            right: 32px;
+            width: 48px;
+            height: 48px;
+            background: var(--color-ink);
+            color: var(--color-paper);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            box-shadow: var(--shadow-elevated);
+            opacity: 0;
+            visibility: hidden;
+            transform: translateY(20px);
+            transition: all var(--transition-base);
+            z-index: 999;
+        }
+
+        .back-to-top.visible {
+            opacity: 1;
+            visibility: visible;
+            transform: translateY(0);
+        }
+
+        .back-to-top:hover {
+            background: var(--color-accent);
+            transform: translateY(-4px);
+        }
+
+        .back-to-top svg {
+            width: 24px;
+            height: 24px;
+            stroke: currentColor;
+            stroke-width: 2;
+        }
+
+        /* ============================================
+           RESPONSIVE DESIGN
+        ============================================ */
+        @media (max-width: 1200px) {
+            .main__grid {
+                grid-template-columns: 1fr 300px;
+            }
+            
+            .articles-grid {
+                grid-template-columns: repeat(2, 1fr);
+            }
+            
+            .opinion-grid {
+                grid-template-columns: repeat(2, 1fr);
+            }
+            
+            .footer__main {
+                grid-template-columns: repeat(2, 1fr);
+            }
+        }
+
+        @media (max-width: 992px) {
+            .hero {
+                grid-template-columns: 1fr;
+            }
+            
+            .hero__sidebar {
+                flex-direction: row;
+            }
+            
+            .main__grid {
+                grid-template-columns: 1fr;
+            }
+            
+            .sidebar {
+                display: grid;
+                grid-template-columns: repeat(2, 1fr);
+            }
+            
+            .gallery-grid {
+                grid-template-columns: repeat(4, 1fr);
+            }
+        }
+
+        @media (max-width: 768px) {
+            .top-bar__links {
+                display: none;
+            }
+            
+            .nav__menu {
+                position: fixed;
+                top: 0;
+                left: -100%;
+                width: 280px;
+                height: 100vh;
+                background: var(--color-paper);
+                flex-direction: column;
+                padding-top: 60px;
+                box-shadow: var(--shadow-elevated);
+                transition: left var(--transition-base);
+                z-index: 1001;
+            }
+            
+            .nav__menu.open {
+                left: 0;
+            }
+            
+            .nav__toggle {
+                display: flex;
+            }
+            
+            .nav__search {
+                display: none;
+            }
+            
+            .hero__sidebar {
+                flex-direction: column;
+            }
+            
+            .articles-grid {
+                grid-template-columns: 1fr;
+            }
+            
+            .article-list-item {
+                flex-direction: column;
+            }
+            
+            .article-list-item__image-wrapper {
+                width: 100%;
+            }
+            
+            .sidebar {
+                grid-template-columns: 1fr;
+            }
+            
+            .opinion-grid {
+                grid-template-columns: 1fr;
+            }
+            
+            .gallery-grid {
+                grid-template-columns: repeat(3, 1fr);
+            }
+            
+            .footer__main {
+                grid-template-columns: 1fr;
+                gap: 32px;
+            }
+            
+            .footer__brand {
+                padding-right: 0;
+            }
+            
+            .footer__bottom {
+                flex-direction: column;
+                gap: 16px;
+                text-align: center;
+            }
+        }
+
+        @media (max-width: 480px) {
+            .container {
+                padding: 0 16px;
+            }
+            
+            .hero__title {
+                font-size: 1.5rem;
+            }
+            
+            .gallery-grid {
+                grid-template-columns: repeat(2, 1fr);
+            }
+        }
+
+        /* Mobile menu overlay */
+        .nav__overlay {
+            position: fixed;
+            inset: 0;
+            background: rgba(0,0,0,0.5);
+            opacity: 0;
+            visibility: hidden;
+            transition: all var(--transition-base);
+            z-index: 1000;
+        }
+
+        .nav__overlay.open {
+            opacity: 1;
+            visibility: visible;
+        }
+
+        /* Close button for mobile menu */
+        .nav__close {
+            position: absolute;
+            top: 16px;
+            right: 16px;
+            width: 32px;
+            height: 32px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .nav__close::before,
+        .nav__close::after {
+            content: '';
+            position: absolute;
+            width: 20px;
+            height: 2px;
+            background: var(--color-ink);
+        }
+
+        .nav__close::before {
+            transform: rotate(45deg);
+        }
+
+        .nav__close::after {
+            transform: rotate(-45deg);
+        }
+    </style>
+</head>
+<body>
+    <!-- Top Bar -->
+    <div class="top-bar">
+        <div class="container">
+            <div class="top-bar__inner">
+                <div class="top-bar__date" id="currentDate">Monday, December 30, 2024</div>
+                <div class="top-bar__links">
+                    <a href="#">Subscribe</a>
+                    <a href="#">Sign In</a>
+                    <a href="#">Newsletters</a>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Header -->
+    <header class="header">
+        <div class="header__main">
+            <div class="container">
+                <a href="#" class="logo">The Daily Chronicle</a>
+                <p class="tagline">Truth in Every Story</p>
+            </div>
+        </div>
+        
+        <!-- Navigation -->
+        <nav class="nav">
+            <div class="container">
+                <div class="nav__inner">
+                    <button class="nav__toggle" id="navToggle" aria-label="Open menu">
+                        <span></span>
+                        <span></span>
+                        <span></span>
+                    </button>
+                    
+                    <ul class="nav__menu" id="navMenu">
+                        <button class="nav__close" id="navClose" aria-label="Close menu"></button>
+                        <li class="nav__item">
+                            <a href="/mediastack" class="nav__link nav__link--active">Home</a>
+                        </li>
+                        <li class="nav__item">
+                            <a href="/news/Business" class="nav__link">Business</a>
+                        </li>
+                        <li class="nav__item">
+                            <a href="/news/Technology" class="nav__link">Technology</a>
+                        </li>
+                        <li class="nav__item">
+                            <a href="/news/Sports" class="nav__link">Sports</a>
+                        </li>
+                        <li class="nav__item">
+                            <a href="/" class="nav__link" style="color: var(--color-accent);">BBC Mode (Audio)</a>
+                        </li>
+                    </ul>
+                    
+                    <form class="nav__search">
+                        <svg class="nav__search-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor">
+                            <circle cx="11" cy="11" r="8"/>
+                            <path d="M21 21l-4.35-4.35"/>
+                        </svg>
+                        <input type="search" placeholder="Search news...">
+                    </form>
+                </div>
+            </div>
+        </nav>
+    </header>
+    
+    <div class="nav__overlay" id="navOverlay"></div>
+
+    <!-- Breaking News Ticker -->
+    <div class="ticker">
+        <div class="container">
+            <div class="ticker__inner">
+                <span class="ticker__label">Breaking</span>
+                <div class="ticker__content">
+                    <div class="ticker__track">
+                        <span class="ticker__item">Global markets surge as tech stocks hit record highs amid AI investment boom</span>
+                        <span class="ticker__item">Scientists announce breakthrough in renewable energy storage technology</span>
+                        <span class="ticker__item">Historic climate agreement reached at international summit</span>
+                        <span class="ticker__item">Major cybersecurity legislation passes with bipartisan support</span>
+                        <span class="ticker__item">Global markets surge as tech stocks hit record highs amid AI investment boom</span>
+                        <span class="ticker__item">Scientists announce breakthrough in renewable energy storage technology</span>
+                        <span class="ticker__item">Historic climate agreement reached at international summit</span>
+                        <span class="ticker__item">Major cybersecurity legislation passes with bipartisan support</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Main Content -->
+    <main class="main">
+        <div class="container">
+            <!-- Hero Section -->
+            <section class="hero">
+                {% if articles_by_section and articles_by_section['Home'] %}
+                {% set hero = articles_by_section['Home'][0] %}
+                <article class="hero__main">
+                    <a href="{{ hero.url }}" target="_blank">
+                        <div class="hero__image-wrapper">
+                            <img src="{{ hero.image_url or 'https://images.unsplash.com/photo-1504711434969-e33886168f5c?w=800&q=80' }}" 
+                                 alt="{{ hero.headline }}" 
+                                 class="hero__image"
+                                 onerror="this.src='https://images.unsplash.com/photo-1504711434969-e33886168f5c?w=800&q=80'">
+                            <div class="hero__overlay">
+                                <span class="hero__category">Breaking</span>
+                                <h1 class="hero__title">{{ hero.headline }}</h1>
+                                <p class="hero__excerpt">{{ hero.summary[:150] if hero.summary else '' }}...</p>
+                                <div class="hero__meta">By {{ hero.author }} • {{ hero.published_date.strftime('%H:%M') if hero.published_date else 'Just now' }}</div>
+                            </div>
+                        </div>
+                    </a>
+                </article>
+                
+                <aside class="hero__sidebar">
+                    {% for article in articles_by_section['Home'][1:3] %}
+                    <article class="hero__secondary">
+                        <a href="{{ article.url }}" target="_blank">
+                            <img src="{{ article.image_url or 'https://images.unsplash.com/photo-1529107386315-e1a2ed48a620?w=600&q=80' }}" 
+                                 alt="{{ article.headline }}" 
+                                 class="hero__secondary-image"
+                                 onerror="this.src='https://images.unsplash.com/photo-1529107386315-e1a2ed48a620?w=600&q=80'">
+                            <div class="hero__secondary-overlay">
+                                <span class="hero__category" style="font-size: 0.625rem; padding: 3px 8px;">Top Story</span>
+                                <h2 class="hero__secondary-title">{{ article.headline }}</h2>
+                            </div>
+                        </a>
+                    </article>
+                    {% endfor %}
+                </aside>
+                {% else %}
+                <div style="padding: 20px; text-align: center;">No news loaded. Please check API connection.</div>
+                {% endif %}
+            </section>
+
+            <!-- Main Grid -->
+            <div class="main__grid">
+                <div class="content">
+                    <!-- Latest News Section -->
+                    <section class="section">
+                        <header class="section__header">
+                            <h2 class="section__title">Latest News</h2>
+                            <a href="#" class="section__link">
+                                View All
+                                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                    <path d="M5 12h14M12 5l7 7-7 7"/>
+                                </svg>
+                            </a>
+                        </header>
+                        
+                        <div class="articles-grid">
+                            {% if articles_by_section and articles_by_section['Home'] %}
+                            {% for article in articles_by_section['Home'][3:12] %}
+                            <article class="article-card">
+                                <a href="{{ article.url }}" target="_blank">
+                                    <div class="article-card__image-wrapper">
+                                        <img src="{{ article.image_url or 'https://images.unsplash.com/photo-1451187580459-43490279c0fa?w=400&q=80' }}" 
+                                             alt="{{ article.headline }}" 
+                                             class="article-card__image"
+                                             onerror="this.src='https://images.unsplash.com/photo-1451187580459-43490279c0fa?w=400&q=80'">
+                                        <span class="article-card__category">{{ article.section }}</span>
+                                    </div>
+                                    <div class="article-card__content">
+                                        <h3 class="article-card__title">{{ article.headline }}</h3>
+                                        <p class="article-card__excerpt">{{ article.summary[:100] if article.summary else '' }}...</p>
+                                        <div class="article-card__meta">
+                                            <span class="article-card__author">{{ article.author }}</span>
+                                            <span>{{ article.published_date.strftime('%d %b') if article.published_date else '' }}</span>
+                                        </div>
+                                    </div>
+                                </a>
+                            </article>
+                            {% endfor %}
+                            {% endif %}
+                        </div>
+                    </section>
+
+                    <!-- Business News Section -->
+                    <section class="section">
+                        <header class="section__header">
+                            <h2 class="section__title">Business News</h2>
+                            <a href="/news/Business" class="section__link">
+                                View All
+                                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                    <path d="M5 12h14M12 5l7 7-7 7"/>
+                                </svg>
+                            </a>
+                        </header>
+                        
+                        <div class="articles-list">
+                            {% if articles_by_section and articles_by_section['Business'] %}
+                            {% for article in articles_by_section['Business'][:5] %}
+                            <article class="article-list-item">
+                                <a href="{{ article.url }}" target="_blank" class="article-list-item__image-wrapper">
+                                    <img src="{{ article.image_url or 'https://images.unsplash.com/photo-1485081669829-bacb8c7bb1f3?w=300&q=80' }}" 
+                                         alt="{{ article.headline }}" 
+                                         class="article-list-item__image"
+                                         onerror="this.src='https://images.unsplash.com/photo-1485081669829-bacb8c7bb1f3?w=300&q=80'">
+                                </a>
+                                <div class="article-list-item__content">
+                                    <span class="article-list-item__category">Business</span>
+                                    <h3 class="article-list-item__title">
+                                        <a href="{{ article.url }}" target="_blank">{{ article.headline }}</a>
+                                    </h3>
+                                    <p class="article-list-item__meta">By {{ article.author }} • {{ article.published_date.strftime('%d %b %H:%M') if article.published_date else '' }}</p>
+                                </div>
+                            </article>
+                            {% endfor %}
+                            {% endif %}
+                        </div>
+                    </section>
+
+                    <!-- Opinion Section -->
+                    <section class="section">
+                        <header class="section__header">
+                            <h2 class="section__title">Opinion</h2>
+                            <a href="#" class="section__link">
+                                All Columnists
+                                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                    <path d="M5 12h14M12 5l7 7-7 7"/>
+                                </svg>
+                            </a>
+                        </header>
+                        
+                        <div class="opinion-grid">
+                            <article class="opinion-card">
+                                <a href="#">
+                                    <img src="https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?w=200&q=80" 
+                                         alt="Thomas Greene" 
+                                         class="opinion-card__avatar">
+                                    <h4 class="opinion-card__author">Thomas Greene</h4>
+                                    <p class="opinion-card__role">Political Analyst</p>
+                                    <h3 class="opinion-card__title">The Future of Democracy in the Digital Age</h3>
+                                </a>
+                            </article>
+                            
+                            <article class="opinion-card">
+                                <a href="#">
+                                    <img src="https://images.unsplash.com/photo-1580489944761-15a19d654956?w=200&q=80" 
+                                         alt="Rachel Foster" 
+                                         class="opinion-card__avatar">
+                                    <h4 class="opinion-card__author">Rachel Foster</h4>
+                                    <p class="opinion-card__role">Economics Editor</p>
+                                    <h3 class="opinion-card__title">Why Central Bank Policy Matters Now More Than Ever</h3>
+                                </a>
+                            </article>
+                            
+                            <article class="opinion-card">
+                                <a href="#">
+                                    <img src="https://images.unsplash.com/photo-1472099645785-5658abf4ff4e?w=200&q=80" 
+                                         alt="Marcus Webb" 
+                                         class="opinion-card__avatar">
+                                    <h4 class="opinion-card__author">Marcus Webb</h4>
+                                    <p class="opinion-card__role">Tech Correspondent</p>
+                                    <h3 class="opinion-card__title">AI Regulation: Finding the Right Balance</h3>
+                                </a>
+                            </article>
+                            
+                            <article class="opinion-card">
+                                <a href="#">
+                                    <img src="https://images.unsplash.com/photo-1438761681033-6461ffad8d80?w=200&q=80" 
+                                         alt="Jennifer Liu" 
+                                         class="opinion-card__avatar">
+                                    <h4 class="opinion-card__author">Jennifer Liu</h4>
+                                    <p class="opinion-card__role">Climate Writer</p>
+                                    <h3 class="opinion-card__title">The Green Transition Cannot Wait Any Longer</h3>
+                                </a>
+                            </article>
+                        </div>
+                    </section>
+
+                    <!-- Photo Gallery Section -->
+                    <section class="section">
+                        <header class="section__header">
+                            <h2 class="section__title">Photo Gallery</h2>
+                            <a href="#" class="section__link">
+                                View Gallery
+                                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                    <path d="M5 12h14M12 5l7 7-7 7"/>
+                                </svg>
+                            </a>
+                        </header>
+                        
+                        <div class="gallery-grid">
+                            <div class="gallery-item">
+                                <img src="https://images.unsplash.com/photo-1506905925346-21bda4d32df4?w=300&q=80" alt="Mountain landscape">
+                                <div class="gallery-item__overlay">
+                                    <svg class="gallery-item__icon" viewBox="0 0 24 24" fill="none">
+                                        <rect x="3" y="3" width="18" height="18" rx="2"/>
+                                        <circle cx="8.5" cy="8.5" r="1.5"/>
+                                        <path d="M21 15l-5-5L5 21"/>
+                                    </svg>
+                                </div>
+                            </div>
+                            <div class="gallery-item">
+                                <img src="https://images.unsplash.com/photo-1469474968028-56623f02e42e?w=300&q=80" alt="Nature scene">
+                                <div class="gallery-item__overlay">
+                                    <svg class="gallery-item__icon" viewBox="0 0 24 24" fill="none">
+                                        <rect x="3" y="3" width="18" height="18" rx="2"/>
+                                        <circle cx="8.5" cy="8.5" r="1.5"/>
+                                        <path d="M21 15l-5-5L5 21"/>
+                                    </svg>
+                                </div>
+                            </div>
+                            <div class="gallery-item">
+                                <img src="https://images.unsplash.com/photo-1682687220742-aba13b6e50ba?w=300&q=80" alt="Ocean view">
+                                <div class="gallery-item__overlay">
+                                    <svg class="gallery-item__icon" viewBox="0 0 24 24" fill="none">
+                                        <rect x="3" y="3" width="18" height="18" rx="2"/>
+                                        <circle cx="8.5" cy="8.5" r="1.5"/>
+                                        <path d="M21 15l-5-5L5 21"/>
+                                    </svg>
+                                </div>
+                            </div>
+                            <div class="gallery-item">
+                                <img src="https://images.unsplash.com/photo-1501854140801-50d01698950b?w=300&q=80" alt="Forest aerial">
+                                <div class="gallery-item__overlay">
+                                    <svg class="gallery-item__icon" viewBox="0 0 24 24" fill="none">
+                                        <rect x="3" y="3" width="18" height="18" rx="2"/>
+                                        <circle cx="8.5" cy="8.5" r="1.5"/>
+                                        <path d="M21 15l-5-5L5 21"/>
+                                    </svg>
+                                </div>
+                            </div>
+                            <div class="gallery-item">
+                                <img src="https://images.unsplash.com/photo-1470071459604-3b5ec3a7fe05?w=300&q=80" alt="Sunset hills">
+                                <div class="gallery-item__overlay">
+                                    <svg class="gallery-item__icon" viewBox="0 0 24 24" fill="none">
+                                        <rect x="3" y="3" width="18" height="18" rx="2"/>
+                                        <circle cx="8.5" cy="8.5" r="1.5"/>
+                                        <path d="M21 15l-5-5L5 21"/>
+                                    </svg>
+                                </div>
+                            </div>
+                        </div>
+                    </section>
+                </div>
+
+                <!-- Sidebar -->
+                <aside class="sidebar">
+                    <!-- Trending Widget -->
+                    <div class="sidebar__widget">
+                        <h3 class="sidebar__widget-title">Trending Now</h3>
+                        <div class="trending-list">
+                            <article class="trending-item">
+                                <h4 class="trending-item__title">
+                                    <a href="#">Tech Giants Report Record Quarterly Earnings Amid AI Boom</a>
+                                </h4>
+                                <p class="trending-item__meta">2.4K shares • 1 hour ago</p>
+                            </article>
+                            <article class="trending-item">
+                                <h4 class="trending-item__title">
+                                    <a href="#">Scientists Discover New Species in Deep Ocean Expedition</a>
+                                </h4>
+                                <p class="trending-item__meta">1.8K shares • 3 hours ago</p>
+                            </article>
+                            <article class="trending-item">
+                                <h4 class="trending-item__title">
+                                    <a href="#">Major Sports League Announces Groundbreaking Streaming Deal</a>
+                                </h4>
+                                <p class="trending-item__meta">1.2K shares • 4 hours ago</p>
+                            </article>
+                            <article class="trending-item">
+                                <h4 class="trending-item__title">
+                                    <a href="#">Housing Market Shows Signs of Stabilization After Volatile Year</a>
+                                </h4>
+                                <p class="trending-item__meta">956 shares • 5 hours ago</p>
+                            </article>
+                            <article class="trending-item">
+                                <h4 class="trending-item__title">
+                                    <a href="#">Celebrity Chef Opens Revolutionary Zero-Waste Restaurant</a>
+                                </h4>
+                                <p class="trending-item__meta">842 shares • 6 hours ago</p>
+                            </article>
+                        </div>
+                    </div>
+
+                    <!-- Newsletter Widget -->
+                    <div class="sidebar__widget newsletter">
+                        <h3 class="sidebar__widget-title">Newsletter</h3>
+                        <p class="newsletter__text">Get the day's top stories delivered straight to your inbox every morning.</p>
+                        <form class="newsletter__form" id="newsletterForm">
+                            <input type="email" 
+                                   class="newsletter__input" 
+                                   placeholder="Enter your email" 
+                                   required>
+                            <button type="submit" class="newsletter__button">Subscribe Free</button>
+                        </form>
+                    </div>
+
+                    <!-- Social Widget -->
+                    <div class="sidebar__widget">
+                        <h3 class="sidebar__widget-title">Follow Us</h3>
+                        <div class="social-links">
+                            <a href="#" class="social-link social-link--facebook">
+                                <svg viewBox="0 0 24 24">
+                                    <path d="M18 2h-3a5 5 0 0 0-5 5v3H7v4h3v8h4v-8h3l1-4h-4V7a1 1 0 0 1 1-1h3z"/>
+                                </svg>
+                                <span>Facebook</span>
+                            </a>
+                            <a href="#" class="social-link social-link--twitter">
+                                <svg viewBox="0 0 24 24">
+                                    <path d="M23 3a10.9 10.9 0 0 1-3.14 1.53 4.48 4.48 0 0 0-7.86 3v1A10.66 10.66 0 0 1 3 4s-4 9 5 13a11.64 11.64 0 0 1-7 2c9 5 20 0 20-11.5a4.5 4.5 0 0 0-.08-.83A7.72 7.72 0 0 0 23 3z"/>
+                                </svg>
+                                <span>Twitter</span>
+                            </a>
+                            <a href="#" class="social-link social-link--youtube">
+                                <svg viewBox="0 0 24 24">
+                                    <path d="M22.54 6.42a2.78 2.78 0 0 0-1.94-2C18.88 4 12 4 12 4s-6.88 0-8.6.46a2.78 2.78 0 0 0-1.94 2A29 29 0 0 0 1 11.75a29 29 0 0 0 .46 5.33A2.78 2.78 0 0 0 3.4 19c1.72.46 8.6.46 8.6.46s6.88 0 8.6-.46a2.78 2.78 0 0 0 1.94-2 29 29 0 0 0 .46-5.25 29 29 0 0 0-.46-5.33z"/>
+                                    <polygon points="9.75 15.02 15.5 11.75 9.75 8.48 9.75 15.02"/>
+                                </svg>
+                                <span>YouTube</span>
+                            </a>
+                            <a href="#" class="social-link social-link--instagram">
+                                <svg viewBox="0 0 24 24">
+                                    <rect x="2" y="2" width="20" height="20" rx="5" ry="5"/>
+                                    <path d="M16 11.37A4 4 0 1 1 12.63 8 4 4 0 0 1 16 11.37z"/>
+                                    <line x1="17.5" y1="6.5" x2="17.51" y2="6.5"/>
+                                </svg>
+                                <span>Instagram</span>
+                            </a>
+                        </div>
+                    </div>
+                </aside>
+            </div>
+        </div>
+    </main>
+
+    <!-- Footer -->
+    <footer class="footer">
+        <div class="container">
+            <div class="footer__main">
+                <div class="footer__brand">
+                    <div class="footer__logo">The Daily Chronicle</div>
+                    <p class="footer__description">
+                        Delivering truth and insight since 1892. We are committed to providing accurate, 
+                        unbiased journalism that keeps our readers informed about the world around them.
+                    </p>
+                    <div class="footer__social">
+                        <a href="#" class="footer__social-link" aria-label="Facebook">
+                            <svg viewBox="0 0 24 24">
+                                <path d="M18 2h-3a5 5 0 0 0-5 5v3H7v4h3v8h4v-8h3l1-4h-4V7a1 1 0 0 1 1-1h3z"/>
+                            </svg>
+                        </a>
+                        <a href="#" class="footer__social-link" aria-label="Twitter">
+                            <svg viewBox="0 0 24 24">
+                                <path d="M23 3a10.9 10.9 0 0 1-3.14 1.53 4.48 4.48 0 0 0-7.86 3v1A10.66 10.66 0 0 1 3 4s-4 9 5 13a11.64 11.64 0 0 1-7 2c9 5 20 0 20-11.5a4.5 4.5 0 0 0-.08-.83A7.72 7.72 0 0 0 23 3z"/>
+                            </svg>
+                        </a>
+                        <a href="#" class="footer__social-link" aria-label="Instagram">
+                            <svg viewBox="0 0 24 24">
+                                <rect x="2" y="2" width="20" height="20" rx="5" ry="5"/>
+                                <path d="M16 11.37A4 4 0 1 1 12.63 8 4 4 0 0 1 16 11.37z"/>
+                                <line x1="17.5" y1="6.5" x2="17.51" y2="6.5"/>
+                            </svg>
+                        </a>
+                        <a href="#" class="footer__social-link" aria-label="YouTube">
+                            <svg viewBox="0 0 24 24">
+                                <path d="M22.54 6.42a2.78 2.78 0 0 0-1.94-2C18.88 4 12 4 12 4s-6.88 0-8.6.46a2.78 2.78 0 0 0-1.94 2A29 29 0 0 0 1 11.75a29 29 0 0 0 .46 5.33A2.78 2.78 0 0 0 3.4 19c1.72.46 8.6.46 8.6.46s6.88 0 8.6-.46a2.78 2.78 0 0 0 1.94-2 29 29 0 0 0 .46-5.25 29 29 0 0 0-.46-5.33z"/>
+                                <polygon points="9.75 15.02 15.5 11.75 9.75 8.48 9.75 15.02"/>
+                            </svg>
+                        </a>
+                    </div>
+                </div>
+                
+                <div class="footer__column">
+                    <h4 class="footer__column-title">Sections</h4>
+                    <ul class="footer__links">
+                        <li><a href="#" class="footer__link">World</a></li>
+                        <li><a href="#" class="footer__link">Politics</a></li>
+                        <li><a href="#" class="footer__link">Business</a></li>
+                        <li><a href="#" class="footer__link">Technology</a></li>
+                        <li><a href="#" class="footer__link">Science</a></li>
+                        <li><a href="#" class="footer__link">Health</a></li>
+                        <li><a href="#" class="footer__link">Sports</a></li>
+                    </ul>
+                </div>
+                
+                <div class="footer__column">
+                    <h4 class="footer__column-title">Company</h4>
+                    <ul class="footer__links">
+                        <li><a href="#" class="footer__link">About Us</a></li>
+                        <li><a href="#" class="footer__link">Careers</a></li>
+                        <li><a href="#" class="footer__link">Press Room</a></li>
+                        <li><a href="#" class="footer__link">Advertise</a></li>
+                        <li><a href="#" class="footer__link">Contact</a></li>
+                    </ul>
+                </div>
+                
+                <div class="footer__column">
+                    <h4 class="footer__column-title">Subscriptions</h4>
+                    <ul class="footer__links">
+                        <li><a href="#" class="footer__link">Digital Access</a></li>
+                        <li><a href="#" class="footer__link">Print Edition</a></li>
+                        <li><a href="#" class="footer__link">Gift Subscriptions</a></li>
+                        <li><a href="#" class="footer__link">Newsletters</a></li>
+                        <li><a href="#" class="footer__link">Mobile Apps</a></li>
+                    </ul>
+                </div>
+            </div>
+            
+            <div class="footer__bottom">
+                <p>&copy; 2024 The Daily Chronicle. All rights reserved.</p>
+                <div class="footer__legal">
+                    <a href="#">Terms of Service</a>
+                    <a href="#">Privacy Policy</a>
+                    <a href="#">Cookie Settings</a>
+                    <a href="#">Accessibility</a>
+                </div>
+            </div>
+        </div>
+    </footer>
+
+    <!-- Back to Top Button -->
+    <button class="back-to-top" id="backToTop" aria-label="Back to top">
+        <svg viewBox="0 0 24 24" fill="none">
+            <path d="M18 15l-6-6-6 6"/>
+        </svg>
+    </button>
+
+    <script>
+        // ============================================
+        // JAVASCRIPT FUNCTIONALITY
+        // ============================================
+
+        (function() {
+            'use strict';
+
+            // ---- DOM Elements ----
+            const navToggle = document.getElementById('navToggle');
+            const navMenu = document.getElementById('navMenu');
+            const navClose = document.getElementById('navClose');
+            const navOverlay = document.getElementById('navOverlay');
+            const backToTop = document.getElementById('backToTop');
+            const newsletterForm = document.getElementById('newsletterForm');
+            const currentDateEl = document.getElementById('currentDate');
+
+            // ---- Mobile Navigation ----
+            function openMobileMenu() {
+                navMenu.classList.add('open');
+                navOverlay.classList.add('open');
+                document.body.style.overflow = 'hidden';
+            }
+
+            function closeMobileMenu() {
+                navMenu.classList.remove('open');
+                navOverlay.classList.remove('open');
+                document.body.style.overflow = '';
+            }
+
+            if (navToggle) {
+                navToggle.addEventListener('click', openMobileMenu);
+            }
+
+            if (navClose) {
+                navClose.addEventListener('click', closeMobileMenu);
+            }
+
+            if (navOverlay) {
+                navOverlay.addEventListener('click', closeMobileMenu);
+            }
+
+            // Close menu on escape key
+            document.addEventListener('keydown', function(e) {
+                if (e.key === 'Escape' && navMenu.classList.contains('open')) {
+                    closeMobileMenu();
+                }
+            });
+
+            // ---- Back to Top Button ----
+            function handleScroll() {
+                if (window.scrollY > 500) {
+                    backToTop.classList.add('visible');
+                } else {
+                    backToTop.classList.remove('visible');
+                }
+            }
+
+            window.addEventListener('scroll', handleScroll, { passive: true });
+
+            if (backToTop) {
+                backToTop.addEventListener('click', function() {
+                    window.scrollTo({
+                        top: 0,
+                        behavior: 'smooth'
+                    });
+                });
+            }
+
+            // ---- Newsletter Form ----
+            if (newsletterForm) {
+                newsletterForm.addEventListener('submit', function(e) {
+                    e.preventDefault();
+                    const email = this.querySelector('input[type="email"]').value;
+                    
+                    // Simulate subscription
+                    alert('Thank you for subscribing! You will receive our newsletter at: ' + email);
+                    this.reset();
+                });
+            }
+
+            // ---- Dynamic Date ----
+            function updateDate() {
+                const options = { 
+                    weekday: 'long', 
+                    year: 'numeric', 
+                    month: 'long', 
+                    day: 'numeric' 
+                };
+                const today = new Date();
+                if (currentDateEl) {
+                    currentDateEl.textContent = today.toLocaleDateString('en-US', options);
+                }
+            }
+
+            updateDate();
+
+            // ---- Smooth Scroll for Anchor Links ----
+            document.querySelectorAll('a[href^="#"]').forEach(anchor => {
+                anchor.addEventListener('click', function(e) {
+                    const href = this.getAttribute('href');
+                    if (href !== '#') {
+                        e.preventDefault();
+                        const target = document.querySelector(href);
+                        if (target) {
+                            target.scrollIntoView({
+                                behavior: 'smooth',
+                                block: 'start'
+                            });
+                        }
+                    }
+                });
+            });
+
+            // ---- Lazy Loading Images (Basic Implementation) ----
+            if ('IntersectionObserver' in window) {
+                const imageObserver = new IntersectionObserver(function(entries, observer) {
+                    entries.forEach(function(entry) {
+                        if (entry.isIntersecting) {
+                            const img = entry.target;
+                            if (img.dataset.src) {
+                                img.src = img.dataset.src;
+                                img.removeAttribute('data-src');
+                            }
+                            observer.unobserve(img);
+                        }
+                    });
+                }, {
+                    rootMargin: '50px 0px',
+                    threshold: 0.01
+                });
+
+                document.querySelectorAll('img[data-src]').forEach(function(img) {
+                    imageObserver.observe(img);
+                });
+            }
+
+            // ---- Reading Progress Bar (Optional Enhancement) ----
+            function createProgressBar() {
+                const progressBar = document.createElement('div');
+                progressBar.style.cssText = `
+                    position: fixed;
+                    top: 0;
+                    left: 0;
+                    height: 3px;
+                    background: linear-gradient(to right, #c41e3a, #d4a855);
+                    width: 0%;
+                    z-index: 9999;
+                    transition: width 0.1s ease;
+                `;
+                progressBar.id = 'reading-progress';
+                document.body.appendChild(progressBar);
+
+                window.addEventListener('scroll', function() {
+                    const scrollTop = window.scrollY;
+                    const docHeight = document.documentElement.scrollHeight - window.innerHeight;
+                    const scrollPercent = (scrollTop / docHeight) * 100;
+                    progressBar.style.width = scrollPercent + '%';
+                }, { passive: true });
+            }
+
+            createProgressBar();
+
+            // ---- Search Functionality ----
+            const searchForm = document.querySelector('.nav__search');
+            if (searchForm) {
+                searchForm.addEventListener('submit', function(e) {
+                    e.preventDefault();
+                    const searchQuery = this.querySelector('input').value.trim();
+                    if (searchQuery) {
+                        alert('Searching for: ' + searchQuery);
+                        // In a real implementation, this would redirect to a search results page
+                    }
+                });
+            }
+
+            // ---- Console Log for Development ----
+            console.log('%c📰 The Daily Chronicle', 'font-size: 24px; font-weight: bold; color: #c41e3a;');
+            console.log('%cNews website template loaded successfully', 'color: #4a4a4a;');
+
+        })();
+    </script>
+</body>
+</html>
