@@ -38,14 +38,8 @@ class Config:
     NEWSDATA_API_KEY = os.environ.get('NEWSDATA_API_KEY')
     
     # Database Config
-    # If DATABASE_URL is not set, use local SQLite for development
-    # (Render will provide DATABASE_URL in production)
-    _db_url = os.environ.get('DATABASE_URL')
-    if _db_url and _db_url.startswith("postgres://"):
-        # Fix for SQLAlchemy/Heroku/Render legacy 'postgres://' scheme
-        _db_url = _db_url.replace("postgres://", "postgresql://", 1)
-    
-    SQLALCHEMY_DATABASE_URI = _db_url or 'sqlite:///' + os.path.join(os.path.abspath(os.path.dirname(__file__)), '../data/news_reader.db')
+    # Using Neon PostgreSQL
+    SQLALCHEMY_DATABASE_URI = os.environ.get('DATABASE_URL') or "postgresql://neondb_owner:npg_WrU1LeBxRnd6@ep-little-frost-ah73nnh1-pooler.c-3.us-east-1.aws.neon.tech/neondb?sslmode=require"
     SQLALCHEMY_TRACK_MODIFICATIONS = False
     
     # Newsletter Keys
