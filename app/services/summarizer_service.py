@@ -1,4 +1,4 @@
-import google.generativeai as genai
+from google import genai
 from flask import current_app
 from app.database import db
 from app.models.sql_models import Article
@@ -24,9 +24,7 @@ class SummarizerService:
             return summary
 
         try:
-            genai.configure(api_key=api_key)
-            # Switch to 'gemini-1.5-flash' for better availability and speed
-            model = genai.GenerativeModel('gemini-1.5-flash')
+            client = genai.Client(api_key=api_key)
             
             prompt = f"""
             You are 'ScrapeSpeak Agentic AI', a professional news anchor.
@@ -41,7 +39,11 @@ class SummarizerService:
             Content: {article.full_text}
             """
             
-            response = model.generate_content(prompt)
+            # Using the new API call format
+            response = client.models.generate_content(
+                model='gemini-1.5-flash',
+                contents=prompt
+            )
             summary = response.text.strip()
             
             article.summary = summary
@@ -75,4 +77,4 @@ class SummarizerService:
                 if not article.summary:
                     print(f"Summarizing ({section}): {article.headline[:50]}")
                     SummarizerService.summarize_article(article.id)
-                    time.sleep(5) # Rate limit protection
+                    time.sleep(2) # Rate limit protection
