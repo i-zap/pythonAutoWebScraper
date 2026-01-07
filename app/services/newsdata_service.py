@@ -4,17 +4,22 @@ from datetime import datetime, timedelta
 
 class NewsDataService:
     BASE_URL = "https://newsdata.io/api/1/latest"
-    API_KEY = "pub_76b6d85e4a0e4b9f85ce2e400892810f" 
     
     @staticmethod
     def fetch_news(category='top'):
         """
         Fetches news from NewsData.io and Smart-Updates MongoDB.
         """
+        from flask import current_app
         db = get_db()
+        api_key = current_app.config.get('NEWSDATA_API_KEY')
         
+        if not api_key:
+            print("Error: No NEWSDATA_API_KEY found in config.")
+            return []
+
         params = {
-            'apikey': NewsDataService.API_KEY,
+            'apikey': api_key,
             'language': 'en',
             'country': 'us,gb,in'
         }
