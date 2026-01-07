@@ -13,13 +13,13 @@ def index():
     sections = current_app.config['BBC_SECTIONS'].keys()
     articles_by_section = {}
     
-    # Projection to exclude full_text for list view
-    projection = {'full_text': 0}
+    # We need full_text now so the user can read the article in the modal
+    # projection = {'full_text': 0} 
     
     for section in sections:
         articles_by_section[section] = list(db.articles.find(
-            {'section': section, 'source': 'BBC'},
-            projection
+            {'section': section, 'source': 'BBC'}
+            # Removed projection to allow reading full text
         ).sort('published_date', -1).limit(10))
             
     return render_template('index.html', sections=sections, articles=articles_by_section)
@@ -113,18 +113,20 @@ def subscribe():
 
 @main_bp.route('/get_audio/<section>')
 def get_menu_audio(section):
-    # Find the latest menu audio for this section
-    audio_folder = current_app.config['AUDIO_FOLDER']
-    if not os.path.exists(audio_folder):
-        return jsonify({"error": "Audio folder not found"}), 404
+    db = get_db()
+    # Find the latest menu audio for this section in DB
+    audio_doc = db.audio_cache.find_one({
+        'type': f"menu_{section.lower()}", 
+        'section': section
+    })
+    
+    if not audio_doc:
+        return jsonify({"error": "No menu audio found in database"}), 404
         
-    files = [f for f in os.listdir(audio_folder) if f.startswith(f"menu_{section.lower()}")]
-    if not files:
-        return jsonify({"error": "No menu audio found"}), 404
-        
-    # Sort by time in filename
-    files.sort(reverse=True)
-    return jsonify({"url": f"/static/audio/{files[0]}"})
+    return jsonify({
+        "url": f"data:audio/mp3;base64,{audio_doc['base64_data']}",
+        "filename": audio_doc['filename']
+    })
 
 @main_bp.route('/compile', methods=['POST'])
 def compile_news():
@@ -136,14 +138,14 @@ def compile_news():
     if not section or not indices:
         return jsonify({"error": "Missing section or indices"}), 400
         
+    # Get articles from DB
     articles = list(db.articles.find({'section': section, 'daily_index': {'$in': indices}}))
     
     if not articles:
         return jsonify({"error": "No articles found for selected indices"}), 404
         
-    # Prepare selections
+    # Prepare selections and script
     selections = []
-    # Maintain user order
     index_map = {art['daily_index']: art for art in articles}
     for idx in indices:
         if idx in index_map:
@@ -153,5 +155,17 @@ def compile_news():
                 'summary': art.get('summary') or art['headline']
             })
             
+    # Check if this exact compilation already exists in cache
+    # (Optional, but let's just generate it since user wants it live)
     filename = TTSService.create_compiled_audio(section, selections)
-    return jsonify({"url": f"/static/audio/{filename}"})
+    
+    # Fetch it back from DB
+    audio_doc = db.audio_cache.find_one({'filename': filename})
+    
+    if not audio_doc:
+         return jsonify({"error": "Failed to retrieve compiled audio"}), 500
+
+    return jsonify({
+        "url": f"data:audio/mp3;base64,{audio_doc['base64_data']}",
+        "filename": filename
+    })

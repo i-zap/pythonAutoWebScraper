@@ -1,24 +1,43 @@
 import os
 import time
+import base64
 from gtts import gTTS
 from flask import current_app
+from app.models.mongodb_db import get_db
 
 class TTSService:
     @staticmethod
-    def generate_audio(text, filename_prefix="news"):
-        audio_folder = current_app.config['AUDIO_FOLDER']
+    def generate_audio(text, filename_prefix="news", section_name=None):
+        audio_folder = current_app.config.get('AUDIO_FOLDER', 'app/static/audio')
         if not os.path.exists(audio_folder):
             os.makedirs(audio_folder)
             
-        # Clean up FIFO
-        TTSService.cleanup_fifo(audio_folder)
-        
         filename = f"{filename_prefix}_{int(time.time())}.mp3"
         filepath = os.path.join(audio_folder, filename)
         
         try:
+            # 1. Generate local file (useful for local testing)
             tts = gTTS(text=text, lang='en')
             tts.save(filepath)
+            
+            # 2. Convert to Base64 for MongoDB Storage
+            with open(filepath, "rb") as audio_file:
+                encoded_string = base64.b64encode(audio_file.read()).decode('utf-8')
+            
+            # 3. Store in MongoDB
+            db = get_db()
+            db.audio_cache.update_one(
+                {'type': filename_prefix, 'section': section_name},
+                {'$set': {
+                    'filename': filename,
+                    'base64_data': encoded_string,
+                    'text': text,
+                    'created_at': time.time()
+                }},
+                upsert=True
+            )
+            print(f"Stored audio in DB: {filename} ({len(encoded_string)//1024} KB)")
+            
             return filename
         except Exception as e:
             print(f"TTS Error: {e}")
@@ -26,19 +45,8 @@ class TTSService:
 
     @staticmethod
     def cleanup_fifo(folder):
-        max_files = current_app.config.get('MAX_AUDIO_FILES', 20)
-        files = [os.path.join(folder, f) for f in os.listdir(folder) if f.endswith('.mp3')]
-        
-        if len(files) >= max_files:
-            # Sort by modification time
-            files.sort(key=os.path.getmtime)
-            # Delete oldest
-            for i in range(len(files) - max_files + 1):
-                try:
-                    os.remove(files[i])
-                    print(f"FIFO: Deleted old audio {files[i]}")
-                except Exception as e:
-                    print(f"Error deleting file: {e}")
+        # Kept for backward compatibility if needed, but DB storage is primary now
+        pass
 
     @staticmethod
     def create_menu_audio(section_name, headlines):
@@ -50,7 +58,7 @@ class TTSService:
             headlines_list.append(f"Number {i+1}: {h}.")
             
         full_text = intro + " ".join(headlines_list)
-        return TTSService.generate_audio(full_text, filename_prefix=f"menu_{section_name.lower()}")
+        return TTSService.generate_audio(full_text, filename_prefix=f"menu_{section_name.lower()}", section_name=section_name)
 
     @staticmethod
     def create_compiled_audio(section_name, selections):
@@ -64,4 +72,4 @@ class TTSService:
             
         script += "Thank You have a Great Day Ahead!!!"
         
-        return TTSService.generate_audio(script, filename_prefix="compiled")
+        return TTSService.generate_audio(script, filename_prefix="compiled", section_name=section_name)

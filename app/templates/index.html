@@ -113,7 +113,8 @@
                 {% for art in articles_list %}
                 {
                     text: "{{ art.headline | replace('"', '\"') | replace('\n', ' ') }}",
-                    summary: `{{ (art.full_text or art.summary or 'No content available.') | replace('"', '\"') | replace('\n', '\\n') }}`,
+                    // Use full_text if available, otherwise summary
+                    summary: `{{ (art.full_text or art.summary or 'No content available.') | replace('"', '\"') | replace('\n', '<br><br>') }}`,
                     image: "{{ art.image_url or '' }}",
                     index: {{ art.daily_index if art.daily_index is not none else 0 }}
                 },
@@ -143,6 +144,7 @@
                     <div class="headline-item" onclick="openArticle('${section}', ${i})">
                         <span class="badge" style="min-width: 32px;">${i + 1}</span>
                         <span style="font-size: 1.1rem; font-weight: 500;">${item.text}</span>
+                        <span style="font-size: 0.8rem; color: var(--muted); margin-left: auto;">Read</span>
                     </div>
                 `;
             });
@@ -163,7 +165,8 @@
         const img = document.getElementById('modal-img');
         
         document.getElementById('modal-title').textContent = article.text;
-        document.getElementById('modal-text').innerText = article.summary; // Use innerText to respect newlines
+        // Use innerHTML to render <br> tags properly for full text
+        document.getElementById('modal-text').innerHTML = article.summary; 
         
         if (article.image) {
             img.src = article.image;

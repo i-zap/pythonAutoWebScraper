@@ -24,7 +24,8 @@ class SummarizerService:
 
         try:
             genai.configure(api_key=api_key)
-            model = genai.GenerativeModel('gemini-1.5-flash')
+            # Switch to 'gemini-pro' as it is the stable standard model
+            model = genai.GenerativeModel('gemini-pro')
             
             prompt = f"""
             You are 'ScrapeSpeak Agentic AI', a professional news anchor.
@@ -55,9 +56,24 @@ class SummarizerService:
             
     @staticmethod
     def summarize_all_pending():
+        """
+        Summarizes ONLY the top 5 latest articles for each BBC section 
+        to conserve API usage.
+        """
         db = get_db()
-        pending = list(db.articles.find({'summary': None}))
-        for article in pending:
-            print(f"Summarizing: {article['headline'][:50]}")
-            SummarizerService.summarize_article(article['_id'])
-            time.sleep(5) # Rate limit protection for free tier
+        sections = current_app.config['BBC_SECTIONS'].keys()
+        
+        for section in sections:
+            # Get top 5 latest articles for this section
+            latest_articles = list(db.articles.find(
+                {'section': section, 'source': 'BBC'}
+            ).sort('published_date', -1).limit(5))
+            
+            for article in latest_articles:
+                if not article.get('summary'):
+                    print(f"Summarizing ({section}): {article['headline'][:50]}")
+                    SummarizerService.summarize_article(article['_id'])
+                    time.sleep(5) # Rate limit protection
+                else:
+                    # Skip if already summarized
+                    pass

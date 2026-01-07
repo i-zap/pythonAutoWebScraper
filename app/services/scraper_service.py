@@ -47,30 +47,46 @@ class ScraperService:
                         
                     # Check if already in DB
                     existing = db.articles.find_one({'url': full_url})
+                    
+                    # Deep scrape content
+                    full_content = ScraperService.scrape_article_content(full_url)
+                    
+                    if not full_content:
+                        continue
+
                     if not existing:
-                        # Deep scrape content
-                        full_content = ScraperService.scrape_article_content(full_url)
-                        
-                        if full_content:
-                            article_doc = {
-                                'headline': headline_text,
-                                'url': full_url,
-                                'section': section_name,
-                                'full_text': full_content,
-                                'daily_index': scraped_count + 1,
-                                'image_url': None, # Explicitly no image for BBC
-                                'source': 'BBC',
-                                'published_date': datetime.utcnow(),
-                                'is_read': False
-                            }
-                            db.articles.insert_one(article_doc)
-                            scraped_count += 1
-                            headlines_found.append(headline_text)
-                            print(f" Saved: {headline_text[:50]}...")
+                        article_doc = {
+                            'headline': headline_text,
+                            'url': full_url,
+                            'section': section_name,
+                            'full_text': full_content,
+                            'daily_index': scraped_count + 1,
+                            'image_url': None, 
+                            'source': 'BBC',
+                            'published_date': datetime.utcnow(),
+                            'is_read': False
+                        }
+                        db.articles.insert_one(article_doc)
+                        scraped_count += 1
+                        headlines_found.append(headline_text)
+                        print(f" Saved: {headline_text[:50]}...")
                     else:
-                        headlines_found.append(existing['headline'])
+                        # Smart Update: Only update if content changed
+                        if existing.get('full_text') != full_content or existing.get('headline') != headline_text:
+                            db.articles.update_one(
+                                {'_id': existing['_id']},
+                                {'$set': {
+                                    'full_text': full_content,
+                                    'headline': headline_text,
+                                    'last_updated': datetime.utcnow()
+                                }}
+                            )
+                            print(f" Updated: {headline_text[:50]}...")
                         
-                if scraped_count >= 10: # Limit to 10 new stories per section for now
+                        headlines_found.append(existing['headline'])
+                        scraped_count += 1 # Count towards the 5 limit even if updated
+                        
+                if scraped_count >= 5: # Limit to 5 new stories per section to avoid API rate limits
                     break
                     
             return headlines_found
