@@ -12,20 +12,19 @@ def get_db():
             if not uri:
                 raise ValueError("No MONGO_URI found in configuration")
             
-            # AGGRESSIVE SSL BYPASS
-            # We are creating a custom SSL context to force acceptance of legacy/broken certs
+            # AGGRESSIVE SSL BYPASS (Corrected for PyMongo 4.x)
             try:
+                # option 1: standard insecure
                 client = MongoClient(
                     uri, 
                     tls=True, 
                     tlsAllowInvalidCertificates=True,
-                    tlsAllowInvalidHostnames=True,
-                    ssl_cert_reqs=ssl.CERT_NONE  # Absolute minimal security
+                    tlsAllowInvalidHostnames=True
                 )
             except Exception as e:
                 print(f"Standard Client Init Failed: {e}")
                 # Last resort fallback
-                client = MongoClient(uri)
+                client = MongoClient(uri, tlsInsecure=True)
 
             db_name = uri.split('/')[-1].split('?')[0] or 'scrapespeak'
             g.db = client[db_name]
@@ -41,8 +40,7 @@ def get_db():
             uri, 
             tls=True, 
             tlsAllowInvalidCertificates=True,
-            tlsAllowInvalidHostnames=True,
-            ssl_cert_reqs=ssl.CERT_NONE
+            tlsAllowInvalidHostnames=True
         )
         
         db_name = uri.split('/')[-1].split('?')[0] or 'scrapespeak'
