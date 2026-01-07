@@ -9,7 +9,11 @@ def get_db():
             uri = current_app.config.get('MONGO_URI')
             if not uri:
                 raise ValueError("No MONGO_URI found in configuration")
-            client = MongoClient(uri)
+            
+            # Fix for Render/MongoDB Atlas SSL handshake errors
+            import ssl
+            client = MongoClient(uri, tlsAllowInvalidCertificates=True)
+            
             db_name = uri.split('/')[-1].split('?')[0] or 'scrapespeak'
             g.db = client[db_name]
         return g.db
@@ -19,7 +23,10 @@ def get_db():
         uri = os.environ.get('MONGO_URI')
         if not uri:
              raise ValueError("No MONGO_URI found in environment variables")
-        client = MongoClient(uri)
+        
+        # Fix for Render/MongoDB Atlas SSL handshake errors
+        client = MongoClient(uri, tlsAllowInvalidCertificates=True)
+        
         db_name = uri.split('/')[-1].split('?')[0] or 'scrapespeak'
         return client[db_name]
 
