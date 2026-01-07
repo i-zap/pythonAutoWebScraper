@@ -34,9 +34,14 @@ def get_db():
         # Fix for Render/MongoDB Atlas SSL handshake errors
         import certifi
         try:
+            # First try: Standard secure connection
             client = MongoClient(uri, tlsCAFile=certifi.where())
-        except:
-            client = MongoClient(uri, tls=True, tlsAllowInvalidCertificates=True)
+            # Test connection
+            client.admin.command('ping')
+        except Exception as e:
+            print(f"Secure connection failed, retrying with insecure fallback: {e}")
+            # Second try: Aggressive insecure fallback
+            client = MongoClient(uri, tls=True, tlsAllowInvalidCertificates=True, tlsAllowInvalidHostnames=True)
         
         db_name = uri.split('/')[-1].split('?')[0] or 'scrapespeak'
         return client[db_name]
