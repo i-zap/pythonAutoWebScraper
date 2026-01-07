@@ -8,3 +8,4 @@ python-dotenv
 google-generativeai
 python-dateutil
 gTTS
+certifi
