@@ -5,3 +5,4 @@ app/static/audio/*.mp3
 __pycache__/
 .env
 data/
+node_modules/
