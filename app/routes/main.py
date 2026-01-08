@@ -22,6 +22,28 @@ def index():
             
     return render_template('index.html', sections=sections, articles=articles_by_section)
 
+@main_bp.route('/api/home')
+def api_home():
+    # JSON Endpoint for Mobile App
+    sections = list(current_app.config['BBC_SECTIONS'].keys())
+    data = {}
+    
+    for section in sections:
+        articles = Article.query.filter_by(section=section, source='BBC')\
+            .order_by(Article.published_date.desc())\
+            .limit(10).all()
+        
+        # Serialize
+        data[section] = [{
+            'headline': a.headline,
+            'summary': a.full_text or a.summary,
+            'image_url': a.image_url,
+            'daily_index': a.daily_index,
+            'url': a.url
+        } for a in articles]
+            
+    return jsonify({"sections": sections, "articles": data})
+
 @main_bp.route('/mediastack')
 def mediastack_page():
     # NewsData Content

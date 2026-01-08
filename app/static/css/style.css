@@ -10,6 +10,10 @@
     --hero-gradient: linear-gradient(135deg, #7c3aed 0%, #6d28d9 50%, #4c1d95 100%);
     --dot: rgba(255,255,255,0.1);
     --card-shadow: 0 10px 40px rgba(0,0,0,0.3);
+    
+    /* Mobile Safe Areas */
+    --safe-top: env(safe-area-inset-top, 0px);
+    --safe-bottom: env(safe-area-inset-bottom, 0px);
 }
 
 [data-theme="light"]{
@@ -54,6 +58,8 @@ body {
     background: var(--nav-bg);
     backdrop-filter: blur(12px);
     border-bottom: 1px solid var(--nav-border);
+    padding-top: var(--safe-top); /* Notch Support */
+    transition: all 0.3s ease;
 }
 
 .nav-container {
@@ -63,7 +69,17 @@ body {
     display: flex;
     align-items: center;
     justify-content: space-between;
-    height: 64px;
+    height: 64px; /* Default height */
+}
+
+/* Mobile Nav Adjustments */
+@media (max-width: 768px) {
+    .nav-container {
+        height: 56px;
+    }
+    .nav-brand {
+        font-size: 1.1rem;
+    }
 }
 
 .nav-brand {
@@ -257,6 +273,13 @@ body {
     max-width: 900px;
     margin: 0 auto;
     padding: 2rem 1rem;
+    padding-bottom: calc(2rem + var(--safe-bottom)); /* Bottom Safe Area */
+    animation: fadeIn 0.6s ease-out;
+}
+
+@keyframes fadeIn {
+    from { opacity: 0; transform: translateY(10px); }
+    to { opacity: 1; transform: translateY(0); }
 }
 
 /* Card */
@@ -265,6 +288,17 @@ body {
     border-radius: 1rem;
     box-shadow: var(--card-shadow);
     overflow: hidden;
+    transition: transform 0.3s ease, box-shadow 0.3s ease;
+}
+
+/* Mobile Card Tweaks */
+@media (max-width: 768px) {
+    .card {
+        border-radius: 0.75rem;
+    }
+    .card-body {
+        padding: 1rem;
+    }
 }
 
 .card-header {
@@ -864,8 +898,10 @@ body {
     backdrop-filter: blur(12px);
     border-top: 1px solid var(--nav-border);
     padding: 1rem;
+    padding-bottom: calc(1rem + var(--safe-bottom)); /* Safe Area Fix */
     display: none;
     box-shadow: 0 -4px 20px rgba(0, 0, 0, 0.15);
+    z-index: 1000;
 }
 
 .audio-player.active {

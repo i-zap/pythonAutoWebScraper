@@ -74,7 +74,8 @@ class SummarizerService:
                 .limit(5).all()
             
             for article in latest_articles:
-                if not article.summary:
-                    print(f"Summarizing ({section}): {article.headline[:50]}")
-                    SummarizerService.summarize_article(article.id)
-                    time.sleep(2) # Rate limit protection
+                # Force update if it looks like a fallback summary (just paragraphs) or empty
+                # Or just update all pending
+                print(f"Summarizing ({section}): {article.headline[:50]}")
+                SummarizerService.summarize_article(article.id)
+                time.sleep(4) # 4s delay = 15 requests/min (Free Tier Limit)

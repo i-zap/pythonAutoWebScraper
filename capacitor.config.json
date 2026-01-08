@@ -1,0 +1,10 @@
+{
+  "appId": "com.izap.scrapespeak",
+  "appName": "ScrapeSpeak",
+  "webDir": "www",
+  "plugins": {
+    "SplashScreen": {
+      "launchShowDuration": 0
+    }
+  }
+}
