@@ -8,4 +8,5 @@ python-dateutil
 gTTS
 certifi
 Flask-SQLAlchemy
-psycopg2-binaryflask-cors
+psycopg2-binary
+flask-cors

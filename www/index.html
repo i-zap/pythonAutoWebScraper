@@ -56,10 +56,35 @@
         </div>
     </main>
 
-    <!-- Floating Audio FAB -->
-    <div id="audio-fab" style="position:fixed; bottom: 30px; right: 20px; display:none;">
-        <button onclick="playHeadlines()" style="width:60px; height:60px; border-radius:30px; background:var(--primary); color:white; border:none; box-shadow: 0 8px 24px rgba(124, 58, 237, 0.4); display:flex; align-items:center; justify-content:center;">
-            <svg width="28" height="28" viewBox="0 0 24 24" fill="currentColor"><polygon points="5 3 19 12 5 21 5 3"/></svg>
+    <!-- Floating Audio FABs -->
+    <div id="fab-container" style="position:fixed; bottom: 30px; right: 20px; display:flex; flex-direction:column; gap:16px; z-index:4000;">
+        <!-- Play Full Menu FAB -->
+        <button id="audio-menu-fab" onclick="playHeadlines()" style="width:56px; height:56px; border-radius:28px; background:#252525; color:var(--primary); border:1px solid var(--primary); box-shadow: 0 8px 24px rgba(0,0,0,0.4); display:flex; align-items:center; justify-content:center;">
+            <svg width="24" height="24" viewBox="0 0 24 24" fill="currentColor"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M15.54 8.46a5 5 0 0 1 0 7.07M19.07 4.93a10 10 0 0 1 0 14.14"/></svg>
+        </button>
+        <!-- Compile Selection FAB (Hidden by default) -->
+        <button id="audio-compile-fab" onclick="compileSelected()" style="width:64px; height:64px; border-radius:32px; background:var(--primary); color:white; border:none; box-shadow: 0 12px 32px rgba(124, 58, 237, 0.5); display:none; flex-direction:column; align-items:center; justify-content:center;">
+            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><polyline points="22 2 11 13 2 9 22 2"/></svg>
+            <span id="selected-count" style="font-size: 10px; font-weight: 900; margin-top: -2px;">0</span>
+        </button>
+    </div>
+
+    <!-- Persistent Bottom Audio Player -->
+    <div id="audio-player-bar" style="position:fixed; bottom:0; width:100%; background:rgba(30,30,30,0.95); backdrop-filter:blur(20px); border-top:1px solid var(--border); padding: 12px 16px; padding-bottom:calc(12px + var(--safe-bottom)); display:none; z-index:5000; align-items:center; gap:12px;">
+        <div style="width:40px; height:40px; border-radius:8px; background:var(--primary); display:flex; align-items:center; justify-content:center; flex-shrink:0;">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="white"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/></svg>
+        </div>
+        <div style="flex:1; overflow:hidden;">
+            <div id="player-status" style="font-size:0.75rem; font-weight:700; color:var(--primary); text-transform:uppercase; letter-spacing:1px; margin-bottom:2px;">Playing Headlines</div>
+            <marquee id="player-title" style="font-size:0.9rem; color:white; display:block;">BBC Breaking News - Top 5 Headlines</marquee>
+        </div>
+        <audio id="main-audio" style="display:none;"></audio>
+        <button onclick="togglePlayback()" id="play-pause-btn" style="background:none; border:none; color:white;">
+            <svg id="play-icon" width="32" height="32" viewBox="0 0 24 24" fill="currentColor"><polygon points="5 3 19 12 5 21 5 3"/></svg>
+            <svg id="pause-icon" style="display:none;" width="32" height="32" viewBox="0 0 24 24" fill="currentColor"><rect x="6" y="4" width="4" height="16"/><rect x="14" y="4" width="4" height="16"/></svg>
+        </button>
+        <button onclick="closePlayer()" style="background:none; border:none; color:var(--on-muted); padding:4px;">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="18" x2="6" y1="6" y2="18"/><line x1="6" x2="18" y1="6" y2="18"/></svg>
         </button>
     </div>
 
@@ -100,6 +125,9 @@
         let newsData = {};
         let currentSource = localStorage.getItem('current_source') || "bbc";
         let currentSection = "";
+        let selectedIndices = new Set();
+
+        const audio = document.getElementById('main-audio');
 
         // Init
         window.onload = () => {
@@ -115,12 +143,14 @@
         function switchSource(source, skipLoad = false) {
             currentSource = source;
             localStorage.setItem('current_source', source);
+            selectedIndices.clear();
+            updateCompileFab();
             
             document.querySelectorAll('.source-pill').forEach(p => p.classList.remove('active'));
-            document.getElementById(`pill-${source}`).classList.add('active');
+            const pill = document.getElementById(`pill-${source}`);
+            if (pill) pill.classList.add('active');
             
-            if (!skipLoad) loadData();
-            else loadData();
+            loadData();
         }
 
         async function loadData() {
@@ -153,16 +183,17 @@
 
         function selectSection(section) {
             currentSection = section;
+            selectedIndices.clear();
+            updateCompileFab();
             toggleDrawer(false);
             document.getElementById('current-section-title').innerText = section;
             
-            // Update Active in Drawer
             document.querySelectorAll('.drawer-item').forEach(el => {
                 el.classList.toggle('active', el.innerText === section);
             });
 
             renderArticles(newsData[section] || []);
-            document.getElementById('audio-fab').style.display = currentSource === 'bbc' ? 'block' : 'none';
+            document.getElementById('audio-menu-fab').style.display = currentSource === 'bbc' ? 'flex' : 'none';
         }
 
         function renderArticles(articles) {
@@ -172,18 +203,123 @@
                 return;
             }
 
-            grid.innerHTML = articles.map((a, i) => `
-                <article class="news-card" onclick="openArticle(${i})">
+            grid.innerHTML = articles.map((a, i) => {
+                const isSelected = selectedIndices.has(a.daily_index);
+                return `
+                <article class="news-card ${isSelected ? 'selected' : ''}" onclick="toggleSelect(${a.daily_index}, this, event)">
                     ${a.image_url ? `<img class="news-card-img" src="${a.image_url}" loading="lazy">` : ''}
                     <div class="news-card-body">
-                        <h3 class="news-card-title">${a.headline}</h3>
+                        <div style="display:flex; justify-content:space-between; align-items:start;">
+                            <h3 class="news-card-title">${a.headline}</h3>
+                            <div class="select-indicator" style="width:24px; height:24px; border-radius:12px; border:2px solid ${isSelected ? 'var(--primary)' : 'var(--border)'}; background:${isSelected ? 'var(--primary)' : 'transparent'}; display:flex; align-items:center; justify-content:center; flex-shrink:0; margin-left:12px;">
+                                ${isSelected ? '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="4"><polyline points="20 6 9 17 4 12"/></svg>' : ''}
+                            </div>
+                        </div>
                         <div class="news-card-meta">
-                            <span>Read More</span>
+                            <span onclick="openArticle(${i}); event.stopPropagation();" style="color:var(--primary); font-weight:700;">READ STORY</span>
                             <span>#${i+1}</span>
                         </div>
                     </div>
                 </article>
-            `).join('');
+            `}).join('');
+        }
+
+        function toggleSelect(dailyIndex, el, event) {
+            if (selectedIndices.has(dailyIndex)) {
+                selectedIndices.delete(dailyIndex);
+                el.classList.remove('selected');
+            } else {
+                selectedIndices.add(dailyIndex);
+                el.classList.add('selected');
+            }
+            
+            // Re-render select indicator without full re-render
+            const indicator = el.querySelector('.select-indicator');
+            const isSelected = selectedIndices.has(dailyIndex);
+            indicator.style.background = isSelected ? 'var(--primary)' : 'transparent';
+            indicator.style.borderColor = isSelected ? 'var(--primary)' : 'var(--border)';
+            indicator.innerHTML = isSelected ? '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="4"><polyline points="20 6 9 17 4 12"/></svg>' : '';
+
+            updateCompileFab();
+        }
+
+        function updateCompileFab() {
+            const fab = document.getElementById('audio-compile-fab');
+            const count = document.getElementById('selected-count');
+            if (selectedIndices.size > 0) {
+                fab.style.display = 'flex';
+                count.innerText = selectedIndices.size;
+            } else {
+                fab.style.display = 'none';
+            }
+        }
+
+        async function compileSelected() {
+            const indices = Array.from(selectedIndices);
+            showPlayer("Compiling...", "Creating your custom audio summary...");
+            
+            try {
+                const res = await fetch(`${API_URL}/compile`, {
+                    method: 'POST',
+                    headers: {'Content-Type': 'application/json'},
+                    body: JSON.stringify({section: currentSection, indices: indices})
+                });
+                const data = await res.json();
+                if (data.url) {
+                    playAudio(data.url, `Custom Summary: ${indices.length} Articles`);
+                } else {
+                    throw new Error("No audio URL");
+                }
+            } catch (e) {
+                showPlayer("Error", "Failed to compile audio. Try again.");
+            }
+        }
+
+        async function playHeadlines() {
+            showPlayer("Loading...", `Fetching ${currentSection} Headlines`);
+            try {
+                const res = await fetch(`${API_URL}/get_audio/${currentSection}`);
+                const data = await res.json();
+                if (data.url) {
+                    playAudio(data.url, `${currentSection} Headlines Menu`);
+                }
+            } catch (e) {
+                showPlayer("Error", "Audio menu not found for this section.");
+            }
+        }
+
+        function showPlayer(status, title) {
+            document.getElementById('audio-player-bar').style.display = 'flex';
+            document.getElementById('player-status').innerText = status;
+            document.getElementById('player-title').innerText = title;
+        }
+
+        function playAudio(url, title) {
+            audio.src = url;
+            audio.play();
+            document.getElementById('player-status').innerText = "Playing Now";
+            document.getElementById('player-title').innerText = title;
+            updatePlayIcons(true);
+        }
+
+        function togglePlayback() {
+            if (audio.paused) {
+                audio.play();
+                updatePlayIcons(true);
+            } else {
+                audio.pause();
+                updatePlayIcons(false);
+            }
+        }
+
+        function updatePlayIcons(playing) {
+            document.getElementById('play-icon').style.display = playing ? 'none' : 'block';
+            document.getElementById('pause-icon').style.display = playing ? 'block' : 'none';
+        }
+
+        function closePlayer() {
+            audio.pause();
+            document.getElementById('audio-player-bar').style.display = 'none';
         }
 
         function openArticle(index) {
@@ -211,11 +347,9 @@
             closeSettings();
             loadData();
         }
-
-        function playHeadlines() {
-            // Audio Logic here (similar to previous version but with API_URL)
-            alert("Playing Audio for " + currentSection);
-        }
     </script>
+</body>
+</html>
+
 </body>
 </html>
