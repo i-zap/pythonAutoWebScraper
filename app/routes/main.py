@@ -25,22 +25,50 @@ def index():
 @main_bp.route('/api/home')
 def api_home():
     # JSON Endpoint for Mobile App
-    sections = list(current_app.config['BBC_SECTIONS'].keys())
-    data = {}
+    source_type = request.args.get('source', 'bbc') # 'bbc' or 'visual'
     
-    for section in sections:
-        articles = Article.query.filter_by(section=section, source='BBC')\
-            .order_by(Article.published_date.desc())\
-            .limit(10).all()
-        
-        # Serialize
-        data[section] = [{
-            'headline': a.headline,
-            'summary': a.full_text or a.summary,
-            'image_url': a.image_url,
-            'daily_index': a.daily_index,
-            'url': a.url
-        } for a in articles]
+    data = {}
+    sections = []
+    
+    if source_type == 'visual':
+        # Mediastack / NewsData content
+        sections = ['Home', 'Business', 'Technology', 'Sports', 'Crypto']
+        for section in sections:
+            # Match the DB section naming convention
+            db_section = section
+            if section == 'Home':
+                db_section = 'Home' # stored as Home in DB for newsdata?
+            
+            articles = Article.query.filter_by(section=db_section, source='NewsData')\
+                .order_by(Article.published_date.desc())\
+                .limit(10).all()
+            
+            # If no articles for Home, fallback or skip
+            # NewsData usually stores sections capitalized
+            
+            data[section] = [{
+                'headline': a.headline,
+                'summary': a.summary or a.headline,
+                'image_url': a.image_url,
+                'daily_index': a.daily_index,
+                'url': a.url
+            } for a in articles]
+            
+    else:
+        # Default BBC
+        sections = list(current_app.config['BBC_SECTIONS'].keys())
+        for section in sections:
+            articles = Article.query.filter_by(section=section, source='BBC')\
+                .order_by(Article.published_date.desc())\
+                .limit(10).all()
+            
+            data[section] = [{
+                'headline': a.headline,
+                'summary': a.full_text or a.summary,
+                'image_url': a.image_url,
+                'daily_index': a.daily_index,
+                'url': a.url
+            } for a in articles]
             
     return jsonify({"sections": sections, "articles": data})
 
